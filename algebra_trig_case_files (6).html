@@ -1,0 +1,3189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Algebra & Trig Case Files</title>
+  <style>
+    :root {
+      --bg: #f8fbff;
+      --bg2: #eef5ff;
+      --panel: rgba(255, 255, 255, 0.88);
+      --panel2: rgba(255, 255, 255, 0.78);
+      --card: rgba(255, 255, 255, 0.92);
+      --card2: rgba(255, 255, 255, 0.82);
+      --ink: #000000;
+      --muted: #000000;
+      --soft: #000000;
+      --line: rgba(100, 140, 200, 0.24);
+      --line2: rgba(100, 140, 200, 0.34);
+      --accent: #c8f4e4;
+      --accent2: #cfe7ff;
+      --accent3: #e3d8ff;
+      --good: #d5f8e6;
+      --bad: #ffd6dd;
+      --gold: #ffedb8;
+      --deep: #ffffff;
+      --graph: #ffffff;
+      --grid: rgba(150, 180, 220, 0.2);
+      --axis: rgba(120, 150, 200, 0.6);
+      --curve1: #7fded1;
+      --curve2: #8fbaff;
+      --curve3: #ffdca8;
+      --curve4: #c4b5fd;
+      --shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+      --shadow2: 0 6px 20px rgba(0, 0, 0, 0.06);
+      --radius: 26px;
+      --font: Inter, ui-sans-serif, system-ui;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font);
+      color: #000000;
+      background: linear-gradient(135deg, #f8fbff 0%, #eef5ff 50%, #fdf6ff 100%);
+      overflow-x: hidden;
+    }
+
+    body::before, body::after {
+      width: 520px;
+      height: 520px;
+      right: -180px;
+      top: 90px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(106,169,255,0.18), transparent 68%);
+      filter: blur(8px);
+    }
+
+    @keyframes starDrift {
+      from { transform: translate3d(0,0,0); }
+      to { transform: translate3d(80px,120px,0); }
+    }
+
+    button, input, select { font: inherit; }
+
+    ::selection { background: rgba(111,231,255,0.28); color: white; }
+
+    .app {
+      width: min(1220px, calc(100% - 30px));
+      margin: 0 auto;
+      padding: 18px 0 44px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      position: sticky;
+      top: 10px;
+      z-index: 5;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 24px;
+      background: rgba(255,255,255,0.7);
+      backdrop-filter: blur(18px) saturate(1.25);
+      box-shadow: 0 18px 55px rgba(0,0,0,0.28);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 240px;
+    }
+
+    .brand strong {
+      font-size: 1.08rem;
+      letter-spacing: 0.02em;
+      color: #000000; /* solid black for readability */
+    }
+
+    .brand span, .stat span, .tiny { color: #000000; font-size: 0.82rem; }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 9px;
+    }
+
+    .stat {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.045));
+      border-radius: 999px;
+      padding: 8px 12px;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.10);
+    }
+
+    .stat b { color: #000000; }
+
+    .accuracy-stat {
+      min-width: 150px;
+    }
+
+    .accuracy-track {
+      display: inline-block;
+      width: 48px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(0,0,0,0.10);
+      overflow: hidden;
+      border: 1px solid rgba(0,0,0,0.08);
+    }
+
+    .accuracy-track em {
+      display: block;
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #a8e6cf, #8fbaff);
+      transition: width 0.25s ease;
+    }
+
+    .shell {
+      position: relative;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.8);
+      border-radius: 34px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      backdrop-filter: blur(20px) saturate(1.15);
+    }
+
+    .shell::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(120deg, rgba(95,212,201,0.15), transparent 28%, rgba(106,169,255,0.12) 60%, transparent 78%),
+        radial-gradient(circle at 30% 0%, rgba(255,255,255,0.10), transparent 34%);
+      opacity: 0.9;
+    }
+
+    .shell > * { position: relative; z-index: 1; }
+
+    .hero {
+      padding: 42px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 30px;
+      align-items: center;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+
+    h1 {
+      font-size: clamp(2.65rem, 6vw, 5.8rem);
+      line-height: 0.9;
+      margin-bottom: 18px;
+      letter-spacing: -0.065em;
+      text-wrap: balance;
+      color: #000000; /* solid black */
+      text-shadow: none;
+    }
+
+    h2 {
+      font-size: clamp(1.75rem, 3vw, 2.45rem);
+      letter-spacing: -0.045em;
+      margin-bottom: 10px;
+      text-wrap: balance;
+    }
+
+    h3 {
+      font-size: 1.12rem;
+      margin-bottom: 8px;
+      letter-spacing: -0.015em;
+    }
+
+    .lead {
+      color: #000000;
+      font-size: 1.06rem;
+      line-height: 1.74;
+      max-width: 720px;
+    }
+
+    .badge-row, .btn-row, .concept-grid, .answer-grid, .lesson-grid, .shop-grid, .reward-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid rgba(100,140,200,0.24);
+      border-radius: 999px;
+      padding: 8px 12px;
+      color: #000000;
+      background: linear-gradient(135deg, #eaf7ff, #f4eeff);
+      font-size: 0.85rem;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.75);
+    }
+
+    .card {
+      position: relative;
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: var(--radius);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.105), rgba(255,255,255,0.045));
+      padding: 20px;
+      box-shadow: 0 16px 50px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.10);
+      overflow: hidden;
+      transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 20% 0%, rgba(255,255,255,0.10), transparent 34%);
+      opacity: 0.8;
+    }
+
+    .card > * { position: relative; z-index: 1; }
+
+    .menu-card:hover, .concept-card:hover, .lesson-card:hover, .shop-card:hover, .reward-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(111,231,255,0.38);
+      box-shadow: 0 24px 70px rgba(0,0,0,0.34), 0 0 42px rgba(111,231,255,0.10), inset 0 1px 0 rgba(255,255,255,0.14);
+      background: linear-gradient(180deg, rgba(255,255,255,0.13), rgba(255,255,255,0.06));
+    }
+
+    .glass-graph {
+      min-height: 365px;
+      display: grid;
+      place-items: center;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 40%, rgba(168,230,207,0.25), transparent 40%),
+        linear-gradient(145deg, #f4f9ff, #fdf6ff);
+    }
+
+    .glass-graph::after {
+      content: "CASE BOARD";
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      color: rgba(255,255,255,0.22);
+      font-weight: 900;
+      letter-spacing: .22em;
+      font-size: .72rem;
+    }
+
+    .glass-graph::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.07) 1px, transparent 1px);
+      background-size: 26px 26px;
+      mask-image: radial-gradient(circle, black 32%, transparent 78%);
+    }
+
+    .equation-orbit {
+      position: relative;
+      z-index: 1;
+      width: 270px;
+      height: 270px;
+      border: 1px solid rgba(111,231,255,0.36);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle, rgba(111,231,255,0.22), rgba(165,139,255,0.12), transparent 72%);
+      animation: floaty 5s ease-in-out infinite;
+      box-shadow: 0 0 60px rgba(111,231,255,0.16), inset 0 0 60px rgba(255,255,255,0.04);
+    }
+
+    .equation-orbit strong {
+      font-size: 2.65rem;
+      letter-spacing: -0.06em;
+      color: #000000; /* solid black */
+      text-shadow: none;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      width: 58px;
+      height: 58px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #eaf4ff, #f5ecff, #fff6ec);
+      border: 1px solid rgba(120,150,200,0.25);
+      color: #000000; /* solid black text */
+      font-weight: 900;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    }
+
+    .orb:nth-child(2) { top: 18px; left: 18px; }
+    .orb:nth-child(3) { top: 22px; right: 14px; }
+    .orb:nth-child(4) { bottom: 18px; left: 36px; }
+    .orb:nth-child(5) { bottom: 28px; right: 26px; }
+
+    @keyframes floaty {
+      0%, 100% { transform: translateY(0) rotate(-1deg); }
+      50% { transform: translateY(-12px) rotate(1deg); }
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 18px;
+      padding: 12px 17px;
+      color: #2c3e50;
+      background: linear-gradient(135deg, var(--accent), var(--accent2) 72%, var(--accent3));
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform .18s ease, filter .18s ease, opacity .18s ease, box-shadow .18s ease;
+      box-shadow: 0 12px 30px rgba(111,231,255,0.20), inset 0 1px 0 rgba(255,255,255,0.45);
+    }
+
+    .btn:hover {
+      transform: translateY(-2px) scale(1.01);
+      filter: brightness(1.08);
+      box-shadow: 0 18px 40px rgba(111,231,255,0.28), inset 0 1px 0 rgba(255,255,255,0.55);
+    }
+
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .btn.secondary {
+      background: rgba(255,255,255,0.075);
+      color: var(--ink);
+      border: 1px solid rgba(255,255,255,0.16);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.10), 0 10px 28px rgba(0,0,0,0.18);
+    }
+
+    .btn.good { background: linear-gradient(135deg, #7dffbd, #73d2ff); }
+    .btn.bad { background: linear-gradient(135deg, #ff8f9e, #ffd76f); }
+
+    .view { display: none; padding: 32px; }
+    .view.active { display: block; }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 17px;
+      margin-top: 22px;
+    }
+
+    .menu-card {
+      min-height: 190px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .menu-card h3::before, .concept-card h3::before, .lesson-card h3::before {
+      content: "✦";
+      margin-right: 8px;
+      color: var(--accent);
+    }
+
+    .menu-card p, .lesson-card p, .solution, .hint-box, .feedback, li {
+      color: #000000;
+      line-height: 1.65;
+    }
+
+    .practice-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.05fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .diagram-card {
+      min-height: 500px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    canvas {
+      width: 100%;
+      height: 405px;
+      border-radius: 22px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      box-shadow: inset 0 0 20px rgba(0,0,0,0.05);
+    }
+
+    .tool-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .graph-input {
+      min-width: 220px;
+      max-width: 280px;
+      border-radius: 999px;
+      padding: 8px 12px;
+      background: #ffffff;
+      color: #000000;
+      border: 1px solid rgba(100,140,200,0.28);
+    }
+
+    .tool-row button, .small-btn {
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 999px;
+      background: rgba(255,255,255,0.075);
+      color: var(--ink);
+      padding: 8px 11px;
+      cursor: pointer;
+      transition: transform .18s ease, background .18s ease;
+    }
+
+    .tool-row button:hover, .small-btn:hover {
+      transform: translateY(-1px);
+      background: rgba(255,255,255,0.12);
+    }
+
+    .case-meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .prompt {
+      font-size: 1.2rem;
+      line-height: 1.58;
+      color: #000000;
+      margin-bottom: 17px;
+      padding: 16px;
+      border-radius: 20px;
+      border: 1px solid rgba(100,140,200,0.22);
+      background: rgba(255,255,255,0.72);
+    }
+
+    .answer-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 11px;
+    }
+
+    .answer {
+      border: 1px solid rgba(100,140,200,0.24);
+      border-radius: 18px;
+      padding: 15px;
+      background: linear-gradient(135deg, #ffffff, #f3f8ff);
+      color: #000000;
+      text-align: left;
+      cursor: pointer;
+      min-height: 62px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.8);
+      transition: transform .18s ease, border-color .18s ease, background .18s ease;
+    }
+
+    .answer:hover {
+      transform: translateY(-2px);
+      border-color: rgba(111,231,255,0.42);
+      background: linear-gradient(180deg, rgba(111,231,255,0.16), rgba(255,255,255,0.055));
+    }
+
+    .answer.correct { border-color: rgba(125,255,189,0.95); background: rgba(125,255,189,0.16); }
+    .answer.wrong { border-color: rgba(255,143,158,0.95); background: rgba(255,143,158,0.16); }
+
+    body.theme-pastel { background: linear-gradient(135deg, #fff8fb 0%, #eff8ff 52%, #f8fff7 100%); }
+    body.theme-mint { background: linear-gradient(135deg, #f4fff9 0%, #e8fff4 55%, #f7fbff 100%); }
+    body.theme-lavender { background: linear-gradient(135deg, #fbf8ff 0%, #efeaff 55%, #f8fbff 100%); }
+    body.theme-cream { background: linear-gradient(135deg, #fffdf5 0%, #fff4d9 55%, #f8fbff 100%); }
+    body.theme-sky { background: linear-gradient(135deg, #f4fbff 0%, #dff1ff 55%, #ffffff 100%); }
+    body.theme-cherry { background: linear-gradient(135deg, #fff5f8 0%, #ffe8ef 55%, #f9fbff 100%); }
+    body.theme-graphite { background: linear-gradient(135deg, #f7f8fb 0%, #e8ecf3 55%, #ffffff 100%); }
+    body.effect-answer-glow .answer:hover { box-shadow: 0 0 0 4px rgba(127,222,209,0.18), 0 10px 24px rgba(0,0,0,0.08); }
+    body.effect-focus .practice-layout .card { box-shadow: 0 16px 50px rgba(70,120,190,0.18), inset 0 1px 0 rgba(255,255,255,0.16); }
+    body.effect-soft-confetti .piece { border-radius: 999px; }
+
+    .home-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .mini-stat-card {
+      min-height: 115px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.92), rgba(245,249,255,0.88));
+    }
+
+    .mastery-tag {
+      display: inline-flex;
+      border-radius: 999px;
+      padding: 7px 11px;
+      background: #eef8ff;
+      border: 1px solid rgba(100,140,200,0.22);
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .hint-box, .solution, .feedback {
+      display: none;
+      margin-top: 13px;
+      padding: 15px;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.065);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+    }
+
+    .hint-box.show, .solution.show, .feedback.show { display: block; }
+
+    .solution ol { margin-bottom: 0; padding-left: 22px; }
+
+    .concept-grid, .lesson-grid, .shop-grid, .reward-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 15px;
+      margin-top: 18px;
+    }
+
+    .concept-card, .lesson-card, .shop-card, .reward-card { min-height: 164px; }
+
+    .lesson-card ul { padding-left: 20px; margin-bottom: 0; }
+
+    .select-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin: 17px 0;
+    }
+
+    select, input {
+      border: 1px solid rgba(100,140,200,0.24);
+      border-radius: 16px;
+      background: rgba(255,255,255,0.86);
+      color: #000000;
+      padding: 11px 13px;
+      outline: none;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.8);
+    }
+
+    input:focus, select:focus {
+      border-color: rgba(111,231,255,0.55);
+      box-shadow: 0 0 0 4px rgba(111,231,255,0.10), inset 0 1px 0 rgba(255,255,255,0.08);
+    }
+
+    option { color: #000000; }
+
+    .confetti {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      z-index: 30;
+    }
+
+    .piece {
+      position: absolute;
+      width: 10px;
+      height: 14px;
+      border-radius: 3px;
+      animation: fall 850ms ease-out forwards;
+      background: var(--accent);
+    }
+
+    @keyframes fall {
+      from { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      to { transform: translateY(105vh) rotate(460deg); opacity: 0; }
+    }
+
+    .login {
+      max-width: 620px;
+      margin: 36px auto;
+      text-align: center;
+      padding: 38px;
+    }
+
+    .login::after {
+      content: "∑  sin  log  π  f(x)";
+      position: absolute;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%);
+      color: rgba(255,255,255,0.13);
+      font-weight: 900;
+      letter-spacing: .18em;
+      white-space: nowrap;
+    }
+
+    .profile-list {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .history-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .history-row, .topic-row {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr 0.8fr 0.8fr;
+      gap: 10px;
+      align-items: center;
+      padding: 11px 12px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.64);
+      border: 1px solid rgba(100,140,200,0.18);
+      color: #000000;
+    }
+
+    .topic-row {
+      grid-template-columns: 1.4fr 0.7fr 0.7fr 0.7fr 1fr;
+    }
+
+    .history-row b, .topic-row b { color: #000000; }
+
+    .profile-section {
+      margin-top: 18px;
+    }
+
+    .rank {
+      font-size: 2.15rem;
+      font-weight: 950;
+      color: #000000;
+      text-shadow: none;
+    }
+
+    @media (max-width: 900px) {
+      .app { width: min(100% - 18px, 1220px); padding-top: 9px; }
+      .hero, .practice-layout { grid-template-columns: 1fr; }
+      .hero { padding: 30px 22px; }
+      .view { padding: 22px; }
+      .menu-grid, .concept-grid, .lesson-grid, .shop-grid, .reward-grid, .profile-list { grid-template-columns: 1fr; }
+      .topbar { align-items: flex-start; flex-direction: column; top: 6px; }
+      .stats { justify-content: flex-start; }
+      canvas { height: 320px; }
+      .answer-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="confetti" id="confetti"></div>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <strong>Algebra & Trig Case Files</strong>
+        <span id="modeLabel">Player: Guest · Mode: Menu</span>
+      </div>
+      <div class="stats">
+        <div class="stat"><span>Score</span><b id="scoreStat">0</b></div>
+        <div class="stat"><span>Gems</span><b id="gemStat">0</b></div>
+        <div class="stat"><span>Streak</span><b id="streakStat">0</b></div>
+        <div class="stat"><span>Cases</span><b id="caseStat">0</b></div>
+        <div class="stat"><span>Hints</span><b id="hintStat">0</b></div>
+        <div class="stat accuracy-stat"><span>Accuracy</span><b id="accuracyStat">0%</b><i class="accuracy-track"><em id="accuracyFill"></em></i></div>
+      </div>
+    </header>
+
+    <main class="shell">
+      <section id="loginView" class="view active">
+        <div class="login card">
+          <h1>Algebra & Trig Case Files</h1>
+          <p class="lead">Sign in with a local email + password profile to save points, gems, shop items, rewards, and streaks on this device — or play as guest. This is local browser storage, not a real online account.</p>
+          <div class="select-row" style="justify-content:center;">
+            <input id="nameInput" placeholder="Display name" />
+            <input id="emailInput" placeholder="Email" type="email" />
+            <input id="passwordInput" placeholder="Password" type="password" />
+            <button class="btn" onclick="signIn()">Sign Up / Sign In</button>
+            <button class="btn secondary" onclick="playGuest()">Play as Guest</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="menuView" class="view">
+        <div class="hero">
+          <div>
+            <div class="badge-row">
+              <span class="pill">📈 Functions</span>
+              <span class="pill">🧪 Equations</span>
+              <span class="pill">🌊 Trig</span>
+              <span class="pill">🧮 Matrices</span>
+              <span class="pill">✨ Combinatorics</span>
+            </div>
+            <h1>Algebra & Trig Case Files</h1>
+            <p class="lead">Practice Algebra 2 and Trigonometry concepts from <em>Algebra and Trigonometry, Third Edition</em> by Bittinger, Beecher, Ellenbogen, and Penna. Learn each chapter, solve generated cases, track progress, and unlock achievement-based rewards.</p>
+            <div class="btn-row">
+              <button class="btn" onclick="startCase('mixed')">Start Mixed Practice</button>
+              <button class="btn secondary" onclick="showView('conceptView')">Choose Concept</button>
+              <button class="btn secondary" onclick="showView('learningView')">Learning Lab</button>
+              <button class="btn secondary" onclick="showView('shopView')">Shop</button>
+              <button class="btn secondary" onclick="showView('rewardView')">Rewards</button>
+            </div>
+            <div class="home-mini-grid">
+              <div class="card mini-stat-card"><span class="mastery-tag">Progress</span><h3 id="homeAccuracy">0% Accuracy</h3><p>Tracks correct, incorrect, and total attempts.</p></div>
+              <div class="card mini-stat-card"><span class="mastery-tag">Milestones</span><h3 id="homeRewards">Rewards Ready</h3><p>Claim gems from score, streak, and practice goals.</p></div>
+              <div class="card mini-stat-card"><span class="mastery-tag">Unlocks</span><h3 id="homeShop">Themes + Boosts</h3><p>Use gems for cosmetics, tools, and practice boosts.</p></div>
+            </div>
+          </div>
+          <div class="card glass-graph">
+            <div class="equation-orbit">
+              <strong>f(x)</strong>
+              <span class="orb">log</span>
+              <span class="orb">sin</span>
+              <span class="orb">Σ</span>
+              <span class="orb">A⁻¹</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="view active" style="padding-top:0;">
+          <div class="menu-grid">
+            <div class="card menu-card">
+              <div><h3>Concept Practice</h3><p>Pick one chapter and practice only that topic. Great for locked-in review before quizzes.</p></div>
+              <button class="btn" onclick="showView('conceptView')">Open Concepts</button>
+            </div>
+            <div class="card menu-card">
+              <div><h3>Learning Lab</h3><p>Mini lessons, worked examples, and quick checks that teach each chapter from scratch.</p></div>
+              <button class="btn" onclick="showView('learningView')">Start Learning</button>
+            </div>
+            <div class="card menu-card">
+              <div><h3>Mixed Practice</h3><p>Randomized cases from all chapters, including regular textbook-style and honors-level problems.</p></div>
+              <button class="btn" onclick="startCase('mixed')">Start Practice</button>
+            </div>
+            <div class="card menu-card">
+              <div><h3>Achievement Shop</h3><p>Use Algebra Gems to unlock themes, badges, and study-tool cosmetics earned through practice.</p></div>
+              <button class="btn" onclick="showView('shopView')">Open Shop</button>
+            </div>
+            <div class="card menu-card">
+              <div><h3>Rewards</h3><p>Claim gems for solved cases, streaks, score milestones, hints used, and consistency.</p></div>
+              <button class="btn" onclick="showView('rewardView')">Open Rewards</button>
+            </div>
+            <div class="card menu-card">
+              <div><h3>Profile</h3><p>Check your rank, badges, owned items, saved progress, and overall math grind history.</p></div>
+              <button class="btn" onclick="showView('profileView')">Open Profile</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="conceptView" class="view">
+        <button class="btn secondary" onclick="showView('menuView')">← Back to Menu</button>
+        <h2>Concept Menu</h2>
+        <p class="lead">Pick a book chapter. The app generates original questions for that topic.</p>
+        <div class="concept-grid" id="conceptGrid"></div>
+      </section>
+
+      <section id="learningView" class="view">
+        <button class="btn secondary" onclick="showView('menuView')">← Back to Menu</button>
+        <h2>Learning Lab</h2>
+        <p class="lead">Each lesson gives the basic idea, what to look for, and a worked example. Use this before practice when your friends have never seen the topic before.</p>
+        <div class="select-row">
+          <label for="lessonSelect">Choose a chapter:</label>
+          <select id="lessonSelect" onchange="renderLessons()"></select>
+        </div>
+        <div id="lessonContent" class="lesson-grid"></div>
+      </section>
+
+      <section id="practiceView" class="view">
+        <div class="btn-row" style="margin-bottom:14px;">
+          <button class="btn secondary" onclick="showView('menuView')">← Back to Menu</button>
+          <button class="btn secondary" onclick="showView('conceptView')">Concepts</button>
+          <button class="btn secondary" onclick="showView('learningView')">Learning Lab</button>
+          <button class="btn secondary" onclick="showView('shopView')">Shop</button>
+          <button class="btn secondary" onclick="showView('rewardView')">Rewards</button>
+        </div>
+        <div class="practice-layout">
+          <div class="card diagram-card">
+            <h3 id="diagramTitle">Case Diagram</h3>
+            <canvas id="diagram" width="720" height="520"></canvas>
+            <div class="tool-row">
+              <button onclick="setDrawTool('point')">Point</button>
+              <button onclick="setDrawTool('line')">Line</button>
+              <button onclick="setDrawTool('free')">Free Draw</button>
+              <input id="equationInput" class="graph-input" placeholder="y=x, y=x^2, y=sin(x), y=2x+3" />
+              <button onclick="graphTypedEquation()">Graph Equation</button>
+              <button onclick="setDrawTool('eraser')">Eraser</button>
+              <button onclick="toggleDotted()" id="dottedBtn">Solid</button>
+              <button onclick="clearMarks()">Clear Marks</button>
+            </div>
+            <p class="tiny">Use Free Draw for scratch work, or type an equation like y=x, y=x^2, y=sin(x), y=2x+3 and graph it automatically.</p>
+          </div>
+          <div class="card">
+            <div class="case-meta">
+              <span class="pill" id="topicPill">Topic</span>
+              <span class="pill" id="difficultyPill">Standard</span>
+              <span class="pill" id="caseTypePill">Case</span>
+            </div>
+            <h2 id="caseTitle">Case Title</h2>
+            <p class="prompt" id="promptText"></p>
+            <div class="answer-grid" id="answerGrid"></div>
+            <div id="feedback" class="feedback"></div>
+            <div id="hintBox" class="hint-box"></div>
+            <div id="solutionBox" class="solution"></div>
+            <div class="btn-row" style="margin-top:14px;">
+              <button class="btn secondary" onclick="showHint()">Hint</button>
+              <button class="btn secondary" id="solutionBtn" onclick="showSolution()" disabled>Step-by-Step Solution</button>
+              <button class="btn" onclick="nextCase(false)">Next Case</button>
+              <button class="btn good" onclick="nextCase(true)">Bonus Case</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="shopView" class="view">
+        <button class="btn secondary" onclick="showView('menuView')">← Back to Menu</button>
+        <h2>Algebra Shop</h2>
+        <p class="lead">Buy cosmetic upgrades with Algebra Gems. Items save on this device.</p>
+        <div class="select-row">
+          <select id="shopSort" onchange="renderShop()">
+            <option value="category" selected>Sort by category</option>
+            <option value="priceLow">Price: low to high</option>
+            <option value="priceHigh">Price: high to low</option>
+          </select>
+        </div>
+        <div id="shopGrid" class="shop-grid"></div>
+      </section>
+
+      <section id="rewardView" class="view">
+        <button class="btn secondary" onclick="showView('menuView')">← Back to Menu</button>
+        <h2>Rewards</h2>
+        <p class="lead">Claim rewards after reaching milestones.</p>
+        <div id="rewardGrid" class="reward-grid"></div>
+      </section>
+
+      <section id="profileView" class="view">
+        <button class="btn secondary" onclick="showView('menuView')">← Back to Menu</button>
+        <h2>Player Profile</h2>
+        <p class="lead">Your local save file: rank, accuracy, correct solves, attempts, topic mastery, recent history, equipped items, and personal stats.</p>
+        <div class="card">
+          <div class="rank" id="rankText">Function Rookie</div>
+          <div class="profile-list">
+            <div class="card"><span class="tiny">Player</span><h3 id="profileName">Guest</h3></div>
+            <div class="card"><span class="tiny">Correct Solves</span><h3 id="profileCorrect">0</h3></div>
+            <div class="card"><span class="tiny">Attempts</span><h3 id="profileAttempts">0</h3></div>
+            <div class="card"><span class="tiny">Accuracy</span><h3 id="profileAccuracy">0%</h3></div>
+            <div class="card"><span class="tiny">Owned Items</span><h3 id="ownedCount">0</h3></div>
+            <div class="card"><span class="tiny">Claimed Rewards</span><h3 id="claimedCount">0</h3></div>
+            <div class="card"><span class="tiny">Best Streak</span><h3 id="profileBestStreak">0</h3></div>
+            <div class="card"><span class="tiny">Favorite Mode</span><h3 id="favoriteMode">Mixed</h3></div>
+          </div>
+        </div>
+
+        <div class="card profile-section">
+          <h3>Equipped Items</h3>
+          <div id="equippedSummary" class="history-list"></div>
+        </div>
+
+        <div class="card profile-section">
+          <h3>Topic Stats</h3>
+          <div id="topicStatsGrid" class="history-list"></div>
+        </div>
+
+        <div class="card profile-section">
+          <h3>Recent History</h3>
+          <div id="historyGrid" class="history-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+(function () {
+  var chapters = [
+    {
+      id: 'graphs', chapterNumber: 1, title: 'Graphs, Functions, and Models', icon: '📈',
+      overview: 'This chapter is about describing relationships between quantities. A graph shows pairs of values, and a function is a special rule where every input has exactly one output. You use this chapter whenever a problem gives you a formula, a graph, a table, or a real-life model and asks you to interpret it.',
+      how: ['Start by identifying what the input x represents and what the output y or f(x) represents.', 'If you are given a formula, substitute the input number wherever x appears.', 'If you are given a graph, read the x-value first, then find the matching y-value.', 'For lines, use slope as change in y over change in x. In y=mx+b, m is slope and b is the y-intercept.', 'For transformations, compare the function to a parent graph such as y=x, y=x^2, or y=|x|.'],
+      exampleQuestion: 'Question: Let f(x)=2x+3. Find f(4), then explain what point this gives on the graph.',
+      exampleSteps: ['The notation f(4) means the input is 4.', 'Replace every x in f(x)=2x+3 with 4.', 'f(4)=2(4)+3.', 'Multiply first: 2(4)=8.', 'Add 3: 8+3=11.', 'So f(4)=11. On the graph, this corresponds to the point (4,11).'],
+      interactiveQ: 'Evaluate f(x)=2x+3 at x=4.', interactiveA: '11'
+    },
+    {
+      id: 'equations', chapterNumber: 2, title: 'Functions, Equations, and Inequalities', icon: '🧪',
+      overview: 'This chapter teaches how to find values that make equations or inequalities true. An equation has an equals sign and usually asks for exact solutions. An inequality compares values and often gives a range of answers. The main skill is doing the same operation to both sides while keeping the statement true.',
+      how: ['For equations, isolate the variable by undoing operations in reverse order.', 'Combine like terms before solving if needed.', 'For inequalities, solve like an equation, but flip the inequality symbol if you multiply or divide by a negative number.', 'For quadratics, move everything to one side and try factoring first.', 'For absolute value, remember that absolute value means distance, so split into two cases.'],
+      exampleQuestion: 'Question: Solve -2x+5<13.',
+      exampleSteps: ['Start with -2x+5<13.', 'Subtract 5 from both sides: -2x<8.', 'Divide both sides by -2.', 'Because you divided by a negative number, flip the inequality sign.', 'x>-4.', 'The solution is all numbers greater than -4.'],
+      interactiveQ: 'Solve: x+5=12.', interactiveA: '7'
+    },
+    {
+      id: 'polyRat', chapterNumber: 3, title: 'Polynomial and Rational Functions', icon: '🧩',
+      overview: 'This chapter studies polynomial functions, which are built from powers of x, and rational functions, which are fractions made from polynomials. You learn how to find zeros, factors, domain restrictions, holes, and asymptotes.',
+      how: ['For polynomial zeros, set the polynomial equal to 0.', 'If the polynomial is factored, set each factor equal to 0.', 'For rational functions, check the denominator first because division by zero is not allowed.', 'If a factor cancels from top and bottom, it creates a hole, but the x-value is still excluded.', 'Use the leading term to understand end behavior for polynomials.'],
+      exampleQuestion: 'Question: For g(x)=((x+2)(x-3))/(x-3), what value is excluded from the domain?',
+      exampleSteps: ['Look at the denominator: x-3.', 'The denominator cannot equal 0.', 'Set x-3=0.', 'Solve to get x=3.', 'Even though x-3 cancels with the numerator, x=3 is still excluded because the original denominator would be 0.', 'So the excluded value is 3.'],
+      interactiveQ: 'What value is not allowed in (x+2)/(x-3)?', interactiveA: '3'
+    },
+    {
+      id: 'expLog', chapterNumber: 4, title: 'Exponential and Logarithmic Functions', icon: '⚡',
+      overview: 'This chapter covers functions where the variable is in the exponent and logarithms, which undo exponents. Exponential functions model growth and decay. Logarithms answer the question: what exponent do I need?',
+      how: ['For exponential expressions, identify the base and exponent.', 'For logarithms, translate log_b(a)=c into b^c=a.', 'Use log rules to expand or condense expressions: products become sums, quotients become differences, and powers move in front.', 'For exponential equations, rewrite with the same base when possible.', 'For log equations, check that every log input is positive.'],
+      exampleQuestion: 'Question: Evaluate log base 2 of 32.',
+      exampleSteps: ['A logarithm asks: what exponent goes on the base?', 'Here the base is 2 and the result is 32.', 'Ask: 2 to what power equals 32?', '2^5=32.', 'Therefore log base 2 of 32 is 5.'],
+      interactiveQ: 'Evaluate log base 2 of 8.', interactiveA: '3'
+    },
+    {
+      id: 'trigFuncs', chapterNumber: 5, title: 'The Trigonometric Functions', icon: '🌊',
+      overview: 'This chapter introduces sine, cosine, tangent, radians, degrees, the unit circle, and trig graphs. Trigonometric functions connect angles to ratios in right triangles and to coordinates on the unit circle.',
+      how: ['For right triangles, label the side opposite the angle, adjacent to the angle, and the hypotenuse.', 'Use SOH-CAH-TOA: sine is opposite/hypotenuse, cosine is adjacent/hypotenuse, tangent is opposite/adjacent.', 'On the unit circle, cosine is the x-coordinate and sine is the y-coordinate.', 'Convert degrees and radians using 180 degrees = pi radians.', 'For trig graphs, identify amplitude, period, and shifts.'],
+      exampleQuestion: 'Question: In a right triangle, angle theta has opposite side 3 and hypotenuse 5. Find sin(theta).',
+      exampleSteps: ['Sine uses the ratio opposite over hypotenuse.', 'The opposite side is 3.', 'The hypotenuse is 5.', 'So sin(theta)=3/5.', 'This means the angle has sine value 3/5.'],
+      interactiveQ: 'If opposite=3 and hypotenuse=5, find sin(theta).', interactiveA: '3/5'
+    },
+    {
+      id: 'trigIds', chapterNumber: 6, title: 'Trigonometric Identities, Inverse Functions, and Equations', icon: '🔁',
+      overview: 'This chapter teaches how to rewrite trig expressions using identities, how inverse trig functions give angles, and how to solve trig equations. An identity is an equation that is true for every value where both sides are defined.',
+      how: ['Memorize the basic identity sin^2(x)+cos^2(x)=1.', 'Rewrite tan as sin/cos when simplifying identities.', 'When verifying an identity, work on one side until it matches the other side.', 'For inverse trig, remember that each inverse function has a restricted output range.', 'For trig equations, solve for the trig function first, then find all angles in the required interval.'],
+      exampleQuestion: 'Question: If sin(theta)=1/2 and theta is in Quadrant I, find cos(theta).',
+      exampleSteps: ['Use the identity sin^2(theta)+cos^2(theta)=1.', 'Substitute sin(theta)=1/2.', '(1/2)^2+cos^2(theta)=1.', '1/4+cos^2(theta)=1.', 'Subtract 1/4 from both sides: cos^2(theta)=3/4.', 'Take the square root: cos(theta)=sqrt(3)/2 or -sqrt(3)/2.', 'In Quadrant I, cosine is positive, so cos(theta)=sqrt(3)/2.'],
+      interactiveQ: 'sin^2(x)+cos^2(x)= ?', interactiveA: '1'
+    },
+    {
+      id: 'applications', chapterNumber: 7, title: 'Applications of Trigonometry', icon: '📐',
+      overview: 'This chapter uses trigonometry to solve real measurement problems. It includes non-right triangles, Law of Sines, Law of Cosines, triangle area, vectors, and polar coordinates.',
+      how: ['If the triangle is right, use SOH-CAH-TOA.', 'If the triangle is not right and you have opposite angle-side pairs, use Law of Sines.', 'If you know two sides and the included angle, or all three sides, use Law of Cosines.', 'For triangle area with two sides and included angle, use Area=1/2 ab sin(C).', 'For vectors, split into horizontal and vertical components using cosine and sine.'],
+      exampleQuestion: 'Question: A triangle has sides a=3 and b=4 with included angle C=60 degrees. Find c^2.',
+      exampleSteps: ['Because we know two sides and the included angle, use Law of Cosines.', 'The formula is c^2=a^2+b^2-2ab cos(C).', 'Substitute a=3, b=4, and C=60 degrees.', 'c^2=3^2+4^2-2(3)(4)cos(60).', 'cos(60)=1/2.', 'c^2=9+16-24(1/2).', 'c^2=25-12=13.'],
+      interactiveQ: 'If a=3, b=4, and C=60 degrees, find c^2 using Law of Cosines.', interactiveA: '13'
+    },
+    {
+      id: 'systems', chapterNumber: 8, title: 'Systems of Equations and Matrices', icon: '🧮',
+      overview: 'This chapter solves more than one equation at the same time. A system solution must satisfy every equation. Matrices organize numbers from systems and can be used to solve them efficiently.',
+      how: ['For two equations, substitution works well when one variable is already isolated.', 'Elimination works well when coefficients can cancel.', 'For three-variable systems, eliminate one variable at a time.', 'Matrices store coefficients, constants, and operations in rows and columns.', 'For a 2 by 2 matrix, the determinant ad-bc tells whether an inverse exists.'],
+      exampleQuestion: 'Question: Solve the system x+y=5 and x=2. Find y.',
+      exampleSteps: ['The second equation already tells us x=2.', 'Substitute x=2 into the first equation.', '2+y=5.', 'Subtract 2 from both sides.', 'y=3.', 'So the solution is x=2, y=3.'],
+      interactiveQ: 'Solve: x+y=5 and x=2. What is y?', interactiveA: '3'
+    },
+    {
+      id: 'analytic', chapterNumber: 9, title: 'Analytic Geometry Topics', icon: '🪐',
+      overview: 'This chapter connects algebra and geometry. Shapes like circles, parabolas, ellipses, and hyperbolas can be described using equations on the coordinate plane.',
+      how: ['For distance, use the distance formula from the Pythagorean theorem.', 'For midpoint, average the x-values and average the y-values.', 'For circles, use (x-h)^2+(y-k)^2=r^2.', 'For parabolas, vertex form shows the vertex directly.', 'For conics, look at squared x and y terms to identify the shape.'],
+      exampleQuestion: 'Question: A circle has center (2,-1) and radius 4. Write its equation.',
+      exampleSteps: ['Use the circle formula (x-h)^2+(y-k)^2=r^2.', 'The center is (h,k)=(2,-1).', 'The radius is r=4, so r^2=16.', 'Substitute h=2 and k=-1.', '(x-2)^2+(y-(-1))^2=16.', 'Simplify y-(-1) to y+1.', 'The equation is (x-2)^2+(y+1)^2=16.'],
+      interactiveQ: 'A circle has radius 3. What is r^2?', interactiveA: '9'
+    },
+    {
+      id: 'seqComb', chapterNumber: 10, title: 'Sequences, Series, and Combinatorics', icon: '✨',
+      overview: 'This chapter studies ordered patterns, sums, and counting. Sequences list terms, series add terms, and combinatorics counts arrangements or selections.',
+      how: ['For arithmetic sequences, look for a constant difference.', 'Use a_n=a_1+d(n-1) for the nth arithmetic term.', 'For geometric sequences, look for a constant ratio.', 'Use permutations when order matters.', 'Use combinations when order does not matter.'],
+      exampleQuestion: 'Question: An arithmetic sequence has a_1=2 and common difference d=3. Find a_5.',
+      exampleSteps: ['Use the arithmetic sequence formula a_n=a_1+d(n-1).', 'Here a_1=2, d=3, and n=5.', 'Substitute into the formula.', 'a_5=2+3(5-1).', 'Compute inside parentheses: 5-1=4.', 'a_5=2+3(4)=2+12=14.', 'So the fifth term is 14.'],
+      interactiveQ: 'Find a_3 if a_1=2 and d=3.', interactiveA: '8'
+    }
+  ];
+
+  var shopItems = [
+    { id:'pastelGrid', name:'Pastel Grid Theme', category:'Theme', price:30, desc:'Soft pastel graph-paper background for everyday practice.', effect:'theme-pastel' },
+    { id:'mintMode', name:'Mint Study Theme', category:'Theme', price:45, desc:'Calm mint background for long study sessions.', effect:'theme-mint' },
+    { id:'lavenderMode', name:'Lavender Focus Theme', category:'Theme', price:55, desc:'Soft lavender cards and buttons for focused review.', effect:'theme-lavender' },
+    { id:'creamMode', name:'Cream Notebook Theme', category:'Theme', price:40, desc:'Warm notebook-style study background.', effect:'theme-cream' },
+    { id:'skyMode', name:'Sky Blue Theme', category:'Theme', price:65, desc:'Clean blue-white academic dashboard look.', effect:'theme-sky' },
+    { id:'cherryTheme', name:'Cherry Blossom Theme', category:'Theme', price:120, desc:'Light pink study theme with a softer reward feel.', effect:'theme-cherry' },
+    { id:'graphiteTheme', name:'Graphite Scholar Theme', category:'Theme', price:180, desc:'Sleek gray academic theme for serious practice.', effect:'theme-graphite' },
+
+    { id:'unitCircle', name:'Unit Circle Crown', category:'Badge', price:60, desc:'Profile badge for trig mastery.', effect:'badge-unit' },
+    { id:'polyKnight', name:'Polynomial Knight Badge', category:'Badge', price:45, desc:'Profile badge for polynomial practice.', effect:'badge-poly' },
+    { id:'matrixGlow', name:'Matrix Solver Badge', category:'Badge', price:35, desc:'Profile badge for systems and matrices.', effect:'badge-matrix' },
+    { id:'seriesStar', name:'Series Star Badge', category:'Badge', price:50, desc:'Profile badge for sequences and combinatorics.', effect:'badge-series' },
+    { id:'honorsBadge', name:'Honors Menace Badge', category:'Badge', price:150, desc:'Profile badge for harder honors-style problems.', effect:'badge-honors' },
+    { id:'aimeBadge', name:'AIME Energy Badge', category:'Badge', price:260, desc:'Final-boss profile badge for high accuracy and grind energy.', effect:'badge-aime' },
+
+    { id:'answerGlow', name:'Answer Hover Glow', category:'Effect', price:30, desc:'Makes answer choices glow on hover.', effect:'effect-answer-glow' },
+    { id:'logSpark', name:'Correct Answer Sparkles', category:'Effect', price:50, desc:'Adds extra confetti when answers are correct.', effect:'effect-sparkle' },
+    { id:'softConfetti', name:'Soft Confetti Style', category:'Effect', price:85, desc:'Makes celebrations softer and rounder.', effect:'effect-soft-confetti' },
+    { id:'focusFrame', name:'Focus Frame Effect', category:'Effect', price:110, desc:'Adds a calmer focus glow around practice cards.', effect:'effect-focus' },
+
+    { id:'darkInk', name:'Dark Ink Tool', category:'Tool', price:25, desc:'Makes student drawing lines darker.', effect:'tool-dark-ink' },
+    { id:'thickLines', name:'Thick Drawing Tool', category:'Tool', price:40, desc:'Makes student drawing lines thicker.', effect:'tool-thick-lines' },
+    { id:'goldGraph', name:'Gold Equation Graph', category:'Tool', price:75, desc:'Graphs typed equations in gold first.', effect:'tool-gold-equation' },
+    { id:'precisionEraser', name:'Precision Eraser', category:'Tool', price:95, desc:'Makes the eraser radius smaller for detailed cleanup.', effect:'tool-precision-eraser' },
+    { id:'wideEraser', name:'Wide Eraser', category:'Tool', price:135, desc:'Makes the eraser larger for fast cleanup.', effect:'tool-wide-eraser' },
+
+    { id:'hintSaver', name:'Hint Saver Boost', category:'Boost', price:70, desc:'Using hints will not affect your current streak.', effect:'boost-hint-saver' },
+    { id:'doubleGems', name:'Gem Bonus Boost', category:'Boost', price:140, desc:'Earn one extra gem for each correct answer.', effect:'boost-double-gems' },
+    { id:'solutionCoach', name:'Solution Coach Boost', category:'Boost', price:100, desc:'Adds extra explanation notes in the solution panel.', effect:'boost-solution-coach' },
+    { id:'scoreBoost', name:'Score Boost', category:'Boost', price:220, desc:'Earn one extra point for each correct answer.', effect:'boost-score-plus' },
+    { id:'streakShield', name:'Streak Shield', category:'Boost', price:300, desc:'Your first wrong answer after a streak of 5+ does not reset the streak.', effect:'boost-streak-shield' }
+  ];
+
+  var rewards = [
+    { id:'firstCase', title:'First Case Closed', gems:25, need:function(s){ return (s.totalCorrect || 0) >= 1; }, desc:'Correctly solve your first case.' },
+    { id:'fiveCases', title:'Five Case Warmup', gems:35, need:function(s){ return (s.totalCorrect || 0) >= 5; }, desc:'Correctly solve 5 cases.' },
+    { id:'tenCases', title:'Ten Cases Closed', gems:50, need:function(s){ return (s.totalCorrect || 0) >= 10; }, desc:'Correctly solve 10 cases.' },
+    { id:'twentyFiveCases', title:'25 Case Investigator', gems:90, need:function(s){ return (s.totalCorrect || 0) >= 25; }, desc:'Correctly solve 25 cases.' },
+    { id:'fiftyCases', title:'50 Case Mastery', gems:150, need:function(s){ return (s.totalCorrect || 0) >= 50; }, desc:'Correctly solve 50 cases.' },
+    { id:'hundredCases', title:'100 Case Legend', gems:260, need:function(s){ return (s.totalCorrect || 0) >= 100; }, desc:'Correctly solve 100 cases.' },
+    { id:'streak3', title:'Three-Streak Spark', gems:30, need:function(s){ return s.bestStreak >= 3; }, desc:'Reach a 3-answer streak.' },
+    { id:'streak5', title:'Five-Streak Fever', gems:55, need:function(s){ return s.bestStreak >= 5; }, desc:'Reach a 5-answer streak.' },
+    { id:'streak10', title:'Ten-Streak Legend', gems:110, need:function(s){ return s.bestStreak >= 10; }, desc:'Reach a 10-answer streak.' },
+    { id:'streak20', title:'Twenty-Streak Final Boss', gems:220, need:function(s){ return s.bestStreak >= 20; }, desc:'Reach a 20-answer streak.' },
+    { id:'score50', title:'50 Point Investigator', gems:45, need:function(s){ return s.score >= 50; }, desc:'Earn 50 points.' },
+    { id:'score150', title:'150 Point Scholar', gems:90, need:function(s){ return s.score >= 150; }, desc:'Earn 150 points.' },
+    { id:'score300', title:'300 Point Menace', gems:160, need:function(s){ return s.score >= 300; }, desc:'Earn 300 points.' },
+    { id:'score600', title:'600 Point Final Boss', gems:260, need:function(s){ return s.score >= 600; }, desc:'Earn 600 points.' },
+    { id:'accuracy70', title:'70% Accuracy', gems:50, need:function(s){ var t=(s.totalCorrect||0)+(s.totalIncorrect||0); return t>=10 && Math.round(100*(s.totalCorrect||0)/t)>=70; }, desc:'Reach at least 70% accuracy after 10 attempts.' },
+    { id:'accuracy85', title:'85% Accuracy', gems:120, need:function(s){ var t=(s.totalCorrect||0)+(s.totalIncorrect||0); return t>=20 && Math.round(100*(s.totalCorrect||0)/t)>=85; }, desc:'Reach at least 85% accuracy after 20 attempts.' },
+    { id:'accuracy95', title:'95% Accuracy Monster', gems:240, need:function(s){ var t=(s.totalCorrect||0)+(s.totalIncorrect||0); return t>=30 && Math.round(100*(s.totalCorrect||0)/t)>=95; }, desc:'Reach at least 95% accuracy after 30 attempts.' },
+    { id:'hint5', title:'Hint Strategist', gems:35, need:function(s){ return s.hints >= 5; }, desc:'Use 5 hints.' },
+    { id:'shop3', title:'Shop Collector', gems:45, need:function(s){ return s.owned.length >= 3; }, desc:'Own 3 shop items.' },
+    { id:'shop8', title:'Cosmetic Goblin', gems:100, need:function(s){ return s.owned.length >= 8; }, desc:'Own 8 shop items.' },
+    { id:'allRounder', title:'All-Rounder Practice', gems:180, need:function(s){ return hasPracticedAllTopics(s); }, desc:'Attempt at least one question in every chapter.' }
+  ];
+
+  var state = {
+    player:'Guest', email:'guest', score:0, gems:0, streak:0, bestStreak:0, cases:0, hints:0, challengeWins:0,
+    owned:[], equipped:{theme:'', badge:'', effect:'', tool:'', boost:''}, claimed:[], mode:'Menu', currentMode:'mixed', currentTopic:null, currentCase:null,
+    totalCorrect:0, totalIncorrect:0, topicStats:{}, history:[],
+    drawTool:'free', dotted:false, marks:[], drawing:false, lastPoint:null, previewPoint:null, answerLocked:false, lastCorrectIndex:-1,
+    currentInteractiveAnswer:''
+  };
+
+  var saveKeyBase = 'algTrigCaseFiles_v4_';
+  var accountKeyBase = 'algTrigAccount_v1_';
+  function $(id) { return document.getElementById(id); }
+  function rand(a,b) { return Math.floor(Math.random()*(b-a+1))+a; }
+  function choice(arr) { return arr[Math.floor(Math.random()*arr.length)]; }
+  function fmt(n) { return Number.isInteger(n) ? String(n) : String(Math.round(n*1000)/1000); }
+  function signNum(n) { return n < 0 ? '- ' + Math.abs(n) : '+ ' + n; }
+  function signedTerm(n, variable) { return n < 0 ? '- ' + Math.abs(n) + variable : '+ ' + n + variable; }
+  function factorText(a) { return a < 0 ? '(x + ' + Math.abs(a) + ')' : '(x - ' + a + ')'; }
+  function circleTerm(variable, center) { return center === 0 ? variable + '^2' : '(' + variable + ' ' + (center < 0 ? '+' : '-') + ' ' + Math.abs(center) + ')^2'; }
+
+  function getProfileKey(email) {
+    return saveKeyBase + String(email || 'guest').toLowerCase();
+  }
+
+  function freshState(name, email) {
+    return {
+      player: name || 'Guest', email: email || 'guest', score:0, gems:0, streak:0, bestStreak:0, cases:0, hints:0, challengeWins:0,
+      owned:[], equipped:{theme:'', badge:'', effect:'', tool:'', boost:''}, claimed:[], mode:'Menu', currentMode:'mixed', currentTopic:null, currentCase:null,
+      totalCorrect:0, totalIncorrect:0, topicStats:{}, history:[],
+      drawTool:'free', dotted:false, marks:[], drawing:false, lastPoint:null, previewPoint:null, answerLocked:false, lastCorrectIndex:-1,
+      currentInteractiveAnswer:''
+    };
+  }
+
+  function resetRuntimeState(name, email) {
+    var fresh = freshState(name, email);
+    for (var key in fresh) state[key] = fresh[key];
+  }
+
+  function save() {
+    try { localStorage.setItem(getProfileKey(state.email), JSON.stringify(state)); } catch(e) {}
+  }
+
+  function loadByEmail(email, defaultName) {
+    var foundSave = false;
+    try {
+      var saved = localStorage.getItem(getProfileKey(email));
+      if (saved) {
+        var loaded = JSON.parse(saved);
+        resetRuntimeState(defaultName || loaded.player || 'Player', email);
+        for (var k in loaded) state[k] = loaded[k];
+        foundSave = true;
+      }
+    } catch(e) {}
+
+    if (!foundSave) {
+      resetRuntimeState(defaultName || (email === 'guest' ? 'Guest' : 'Player'), email);
+    }
+
+    state.email = email;
+    ensureEquippedSlots();
+    if (!state.topicStats) state.topicStats = {};
+    state.totalCorrect = state.totalCorrect || 0;
+    state.totalIncorrect = state.totalIncorrect || 0;
+    applyEquippedEffects();
+    updateStats();
+  }
+
+  function getAccount(email) {
+    try {
+      var saved = localStorage.getItem(accountKeyBase + String(email).toLowerCase());
+      return saved ? JSON.parse(saved) : null;
+    } catch(e) { return null; }
+  }
+
+  function saveAccount(email, password, name) {
+    try {
+      localStorage.setItem(accountKeyBase + String(email).toLowerCase(), JSON.stringify({email:String(email).toLowerCase(), password:password, name:name}));
+    } catch(e) {}
+  }
+
+  window.signIn = function() {
+    var name = $('nameInput').value.trim() || 'Player';
+    var email = $('emailInput').value.trim().toLowerCase();
+    var password = $('passwordInput').value;
+
+    if (!email || email.indexOf('@') === -1) {
+      alert('Enter an email so your progress can save to that profile.');
+      return;
+    }
+    if (!password || password.length < 4) {
+      alert('Password must be at least 4 characters.');
+      return;
+    }
+
+    var acct = getAccount(email);
+    if (acct && acct.password !== password) {
+      alert('Wrong password for this email.');
+      return;
+    }
+    if (!acct) saveAccount(email, password, name);
+
+    loadByEmail(email, acct ? acct.name : name);
+    state.player = acct ? acct.name : name;
+    state.email = email;
+    save();
+    showView('menuView');
+  };
+
+  window.playGuest = function() {
+    resetRuntimeState('Guest', 'guest');
+    localStorage.removeItem(getProfileKey('guest'));
+    applyEquippedEffects();
+    updateStats();
+    showView('menuView');
+  };
+
+  function prettyMode(m) { return m.charAt(0).toUpperCase() + m.slice(1); }
+
+  window.showView = function(viewId) {
+    var views = document.querySelectorAll('.view');
+    for (var i=0; i<views.length; i++) views[i].classList.remove('active');
+    $(viewId).classList.add('active');
+    state.mode = viewId.replace('View','');
+    if (viewId === 'conceptView') renderConcepts();
+    if (viewId === 'learningView') renderLessons();
+    if (viewId === 'shopView') renderShop();
+    if (viewId === 'rewardView') renderRewards();
+    if (viewId === 'profileView') renderProfile();
+    updateStats();
+    save();
+  };
+
+  function updateStats() {
+    ensureProgressFields();
+    $('scoreStat').textContent = state.score;
+    $('gemStat').textContent = state.gems;
+    $('streakStat').textContent = state.streak;
+    $('caseStat').textContent = state.cases;
+    $('hintStat').textContent = state.hints;
+
+    var total = state.totalCorrect + state.totalIncorrect;
+    var acc = total ? Math.round(100 * state.totalCorrect / total) : 0;
+
+    if ($('accuracyStat')) $('accuracyStat').textContent = acc + '%';
+    if ($('accuracyFill')) $('accuracyFill').style.width = acc + '%';
+
+    if ($('homeAccuracy')) $('homeAccuracy').textContent = acc + '% Accuracy';
+    if ($('homeRewards')) $('homeRewards').textContent = countReadyRewards() + ' Ready';
+    if ($('homeShop')) $('homeShop').textContent = state.owned.length + ' Owned';
+    $('modeLabel').textContent = 'Player: ' + state.player + ' · Mode: ' + prettyMode(state.mode || 'Menu');
+  }
+
+  function ensureProgressFields() {
+    state.score = Number(state.score) || 0;
+    state.gems = Number(state.gems) || 0;
+    state.streak = Number(state.streak) || 0;
+    state.bestStreak = Number(state.bestStreak) || 0;
+    state.cases = Number(state.cases) || 0;
+    state.hints = Number(state.hints) || 0;
+    state.totalCorrect = Number(state.totalCorrect) || 0;
+    state.totalIncorrect = Number(state.totalIncorrect) || 0;
+    if (!state.topicStats) state.topicStats = {};
+    if (!state.history) state.history = [];
+    if (!state.owned) state.owned = [];
+    if (!state.claimed) state.claimed = [];
+    ensureEquippedSlots();
+  }
+
+  function countReadyRewards() {
+    var count = 0;
+    for (var i=0; i<rewards.length; i++) {
+      if (state.claimed.indexOf(rewards[i].id) === -1 && rewards[i].need(state)) count++;
+    }
+    return count;
+  }
+
+  function hasPracticedAllTopics(s) {
+    if (!s.topicStats) return false;
+    for (var i=0; i<chapters.length; i++) {
+      var stat = s.topicStats[chapters[i].id];
+      if (!stat || !stat.total) return false;
+    }
+    return true;
+  }
+
+  function renderConcepts() {
+    var html = '';
+    for (var i=0; i<chapters.length; i++) {
+      var ch = chapters[i];
+      html += '<div class="card concept-card"><span class="pill">' + ch.icon + ' Chapter ' + ch.chapterNumber + ': ' + ch.title + '</span><p>' + ch.overview + '</p><div class="btn-row"><button class="btn" onclick="startCase(\'concept\',\'' + ch.id + '\')">Practice This Concept</button><button class="btn secondary" onclick="openLesson(\'' + ch.id + '\')">Learn First</button></div></div>';
+    }
+    $('conceptGrid').innerHTML = html;
+  }
+
+  function renderLessonSelect() {
+    var html = '';
+    for (var i=0; i<chapters.length; i++) {
+      html += '<option value="' + chapters[i].id + '">' + chapters[i].icon + ' Chapter ' + chapters[i].chapterNumber + ': ' + chapters[i].title + '</option>';
+    }
+    $('lessonSelect').innerHTML = html;
+  }
+
+  window.openLesson = function(id) {
+    showView('learningView');
+    $('lessonSelect').value = id;
+    renderLessons();
+  };
+
+  window.renderLessons = function() { renderLessons(); };
+  function renderLessons() {
+    if (!$('lessonSelect').children.length) renderLessonSelect();
+    var selected = $('lessonSelect').value;
+    var ch = chapters[0];
+    for (var i=0; i<chapters.length; i++) if (chapters[i].id === selected) ch = chapters[i];
+
+    var howList = '';
+    for (var h=0; h<ch.how.length; h++) howList += '<li>' + ch.how[h] + '</li>';
+
+    var stepList = '';
+    for (var s=0; s<ch.exampleSteps.length; s++) stepList += '<li>' + ch.exampleSteps[s] + '</li>';
+
+    $('lessonContent').innerHTML =
+      '<div class="card lesson-card" style="grid-column:1/-1"><h2>Chapter ' + ch.chapterNumber + ': ' + ch.title + '</h2><p><b>Learn from scratch:</b> ' + ch.overview + '</p></div>' +
+      '<div class="card lesson-card" style="grid-column:1/-1"><h3>How To Do This Type of Problem</h3><p>Use this when you are starting with no textbook and need a reliable method.</p><ol>' + howList + '</ol></div>' +
+      '<div class="card lesson-card" style="grid-column:1/-1"><h3>Worked Example: Full Solve</h3><p><b>' + ch.exampleQuestion + '</b></p><ol>' + stepList + '</ol></div>' +
+      '<div class="card lesson-card"><h3>Try It Yourself</h3><p id="interactiveQuestion"></p><input id="interactiveInput" placeholder="Type your answer..."><button class="btn" onclick="checkInteractive()">Check Answer</button><div id="interactiveFeedback" class="feedback"></div></div>' +
+      '<div class="card lesson-card"><h3>Common Mistakes</h3><ul><li>Skipping the first step: identifying what kind of problem it is.</li><li>Using a formula without checking what each variable means.</li><li>Dropping negative signs or parentheses.</li><li>Not checking restrictions, especially with fractions, square roots, and logarithms.</li></ul></div>' +
+      '<div class="card lesson-card" style="grid-column:1/-1"><button class="btn" onclick="startCase(\'concept\',\'' + ch.id + '\')">Practice This Concept</button></div>';
+    generateInteractiveQuestion(ch.id);
+  }
+
+  function generateInteractiveQuestion(topic) {
+    var ch = chapters[0];
+    for (var i=0; i<chapters.length; i++) if (chapters[i].id === topic) ch = chapters[i];
+    state.currentInteractiveAnswer = ch.interactiveA;
+    $('interactiveQuestion').textContent = ch.interactiveQ;
+  }
+
+  window.checkInteractive = function() {
+    var input = $('interactiveInput').value.trim();
+    var correct = String(state.currentInteractiveAnswer);
+    var fb = $('interactiveFeedback');
+    if (input === correct) fb.textContent = '✅ Correct!';
+    else fb.textContent = '❌ Try again. Correct answer: ' + correct;
+    fb.className = 'feedback show';
+  };
+
+  window.startCase = function(mode, topicId) {
+    state.currentMode = mode || 'mixed';
+    state.currentTopic = topicId || null;
+
+    if (state.currentMode === 'concept' && !state.currentTopic) {
+      state.currentMode = 'mixed';
+    }
+
+    showView('practiceView');
+    nextCase(false);
+  };
+
+  window.nextCase = function(bonus) { nextCase(bonus); };
+
+  function nextCase(bonus) {
+    state.answerLocked = false;
+    state.dismissScratchOverlay = false;
+    state.scratchButton = null;
+
+    var topic;
+    if (state.currentMode === 'concept' && state.currentTopic) {
+      topic = state.currentTopic;
+    } else {
+      topic = choice(chapters).id;
+    }
+
+    var difficulty = bonus ? 'Challenge' : 'Standard';
+    state.currentCase = polishCaseText(generateCase(topic, difficulty));
+    renderCase();
+    save();
+  }
+
+  function generateCase(topic, difficulty) {
+    var map = {
+      graphs: safeGenerators([genGraphsFunctionEval, genGraphsDomainRange, genGraphsTransform, genGraphsComposition, genHonorsPiecewise, genHonorsInverseComposition, genSlopeFromTwoPoints, genAverageRateChange, genDomainSquareRoot, genFindInverseLinear]),
+      equations: safeGenerators([genEquationQuadraticFormula, genEquationRadical, genEquationAbsoluteValue, genInequalityRational, genHonorsParameterQuadratic, genHonorsNestedAbsolute, genComplexRoots, genAbsoluteInequality, genLinearFormulaSolve, genQuadraticDiscriminantType]),
+      polyRat: safeGenerators([genPolyZerosMultiplicity, genRationalDomainHole, genRationalAsymptote, genPolynomialEndBehavior, genHonorsObliqueAsymptote, genHonorsPolynomialRemainder, genSyntheticRemainder, genPolynomialDegree, genRationalVerticalAsymptote, genPolynomialFactorTheorem]),
+      expLog: safeGenerators([genLogEquation, genExpEquation, genLogProperties, genCompoundInterest, genHonorsLogDomainEquation, genHonorsExpSubstitution, genCondenseLogs, genExponentialDecay, genChangeOfBase, genNaturalLogEquation]),
+      trigFuncs: safeGenerators([genTrigExactValue, genTrigRightTriangle, genTrigGraphFeatures, genRadiansDegrees, genHonorsTrigGraphShift, genHonorsUnitCircleSymmetry, genCoterminalAngle, genReferenceAngle, genSecantReciprocal, genCosineCoordinate]),
+      trigIds: safeGenerators([genTrigIdentitySimplify, genTrigEquationInterval, genInverseTrig, genDoubleAngle, genHonorsTrigIdentityTransform, genHonorsTrigEquationQuadratic, genCofunctionIdentity, genHalfAngleSetup, genVerifyIdentityStep, genTanEquationInterval]),
+      applications: safeGenerators([genLawOfCosines, genLawOfSines, genTrigArea, genVectorComponents, genHonorsAmbiguousSSA, genHonorsVectorDotProduct, genBearingProblem, genVectorMagnitude, genPolarToRectangular, genTriangleAreaSAS]),
+      systems: safeGenerators([genSystemElimination, genMatrixDeterminant, genThreeVariableSystem, genMatrixInverseCondition, genHonorsParameterSystem, genHonorsMatrixEquation, genCramersRule, genMatrixAddition, genDependentSystem, genMatrixScalarMultiply]),
+      analytic: safeGenerators([genCircleEquation, genEllipseStandard, genParabolaVertex, genDistanceMidpoint, genHonorsTangentCircle, genHonorsConicCompleteSquare, genMidpointFormula, genHyperbolaIdentify, genEllipseCenter, genParabolaFocusDirection]),
+      seqComb: safeGenerators([genArithmeticSeries, genGeometricSequence, genCombinationProblem, genBinomialCoefficient, genHonorsRecursiveSequence, genHonorsBinomialTerm, genPermutationProblem, genGeometricSeriesSum, genRecursiveToExplicit, genPascalCoefficient])
+    };
+    var list = map[topic] && map[topic].length ? map[topic] : [genGraphsFunctionEval];
+    try {
+      return choice(list)(difficulty);
+    } catch (e) {
+      console.warn('Problem generator failed:', e);
+      return genGraphsFunctionEval(difficulty);
+    }
+  }
+
+  function safeGenerators(list) {
+    var out = [];
+    for (var i=0; i<list.length; i++) {
+      if (typeof list[i] === 'function') out.push(list[i]);
+    }
+    return out;
+  }
+
+  function makeCase(topicId, difficulty, title, prompt, correct, wrongs, hint, steps, drawType, drawData) {
+    var all = shuffleAnswers(correct, wrongs);
+    return { topicId:topicId, difficulty:difficulty, title:title, prompt:prompt, correct:correct, answers:all.answers, correctIndex:all.correctIndex, hint:hint, steps:steps, drawType:drawType, drawData:drawData || {} };
+  }
+
+  function polishCaseText(c) {
+    if (!c) return c;
+    c.prompt = cleanPromptText(c.prompt);
+    c.hint = cleanPromptText(c.hint);
+    if (c.steps && c.steps.length) {
+      for (var i=0; i<c.steps.length; i++) c.steps[i] = cleanPromptText(c.steps[i]);
+    }
+    return c;
+  }
+
+  function cleanPromptText(text) {
+    if (!text) return '';
+    var s = String(text).split('  ').join(' ');
+    s = s.split('+ -').join('- ');
+    s = s.split('- -').join('+ ');
+    s = s.split('(x-0)').join('x');
+    s = s.split('(x - 0)').join('x');
+    s = s.split('x - 0').join('x');
+    s = s.split('x + 0').join('x');
+    s = s.split('+ 0.').join('.');
+    s = s.split('- 0.').join('.');
+    s = s.split('^2').join('²');
+    s = s.split('^3').join('³');
+    s = s.split('^4').join('⁴');
+    s = s.split('^5').join('⁵');
+    s = s.split('theta').join('θ');
+    while (s.indexOf('  ') >= 0) s = s.split('  ').join(' ');
+    return s.trim();
+  }
+
+  function shuffleAnswers(correct, wrongs) {
+    var answers = [correct].concat(wrongs).slice(0,4);
+    while (answers.length < 4) answers.push(String(rand(-9,12)));
+    answers.sort(function(){ return Math.random()-0.5; });
+    return { answers:answers, correctIndex:answers.indexOf(correct) };
+  }
+
+  function uniqueWrong(correct, arr) {
+    var out = [];
+    for (var i=0; i<arr.length; i++) {
+      if (String(arr[i]) !== String(correct) && out.indexOf(String(arr[i])) === -1) out.push(String(arr[i]));
+    }
+    while (out.length < 3) {
+      var v = String(rand(-12,18));
+      if (v !== String(correct) && out.indexOf(v) === -1) out.push(v);
+    }
+    return out.slice(0,3);
+  }
+
+  function genGraphsFunctionEval(difficulty) {
+    var a = rand(2,5), h = rand(-4,4), k = rand(-6,6), x = rand(-3,5);
+    var y = a*Math.abs(x-h)+k;
+    var prompt = 'For f(x)=' + a + '|x ' + (h < 0 ? '+ ' + Math.abs(h) : '- ' + h) + '| ' + signNum(k) + ', find f(' + x + ').';
+    return makeCase('graphs', difficulty, 'Function Notation with Transformation', prompt, fmt(y), uniqueWrong(y,[a*Math.abs(x)+k, y+a, y-k]), 'Substitute the input first, then evaluate the absolute value.', ['Replace x with ' + x + '.', 'Compute inside the absolute value first.', 'Multiply by ' + a + ' and add the vertical shift.', 'The result is ' + y + '.'], 'line', {m:a,b:k,x:x,y:y});
+  }
+
+  function genGraphsDomainRange(difficulty) {
+    var h = rand(-4,4), k = rand(-5,5), a = choice([1,2,3]);
+    var correct = a > 0 ? 'range: y ≥ ' + k : 'range: y ≤ ' + k;
+    var prompt = 'For f(x)=' + a + '(x ' + (h < 0 ? '+ ' + Math.abs(h) : '- ' + h) + ')^2 ' + signNum(k) + ', identify the range.';
+    return makeCase('graphs', difficulty, 'Range from Vertex Form', prompt, correct, uniqueWrong(correct,['range: y ≥ ' + h,'range: y ≤ ' + h,'all real numbers']), 'The vertex gives the minimum or maximum y-value.', ['Vertex form is a(x-h)^2+k.', 'The vertex is (' + h + ', ' + k + ').', 'Since a is positive, the parabola opens upward.', 'So the range is y ≥ ' + k + '.'], 'parabola', {r1:h-1,r2:h+1});
+  }
+
+  function genGraphsTransform(difficulty) {
+    var h = rand(1,5), k = rand(-4,4);
+    var correct = 'right ' + h + ', ' + (k >= 0 ? 'up ' + k : 'down ' + Math.abs(k));
+    var prompt = 'Describe the transformation from y=x^2 to y=(x-' + h + ')^2 ' + signNum(k) + '.';
+    return makeCase('graphs', difficulty, 'Graph Transformation', prompt, correct, uniqueWrong(correct,['left ' + h + ', up ' + k,'right ' + k + ', up ' + h,'vertical stretch only']), 'Inside changes are horizontal and use the opposite sign; outside changes are vertical.', ['x-' + h + ' shifts the graph right ' + h + '.', signNum(k) + ' shifts it vertically.', 'So the transformation is ' + correct + '.'], 'parabola', {r1:h-1,r2:h+1});
+  }
+
+  function genGraphsComposition(difficulty) {
+    var a=rand(2,5), b=rand(-4,4), c=rand(1,5), d=rand(-3,3), x=rand(-3,4);
+    var gx = c*x+d;
+    var ans = a*gx+b;
+    var prompt = 'Let f(x)=' + a + 'x ' + signNum(b) + ' and g(x)=' + c + 'x ' + signNum(d) + '. Find (f∘g)(' + x + ').';
+    return makeCase('graphs', difficulty, 'Composition of Functions', prompt, fmt(ans), uniqueWrong(ans,[a*x+b, c*(a*x+b)+d, gx]), 'Find g(x) first, then plug that result into f.', ['g(' + x + ')=' + c + '(' + x + ') ' + signNum(d) + '=' + gx + '.', 'f(g(' + x + '))=f(' + gx + ')=' + a + '(' + gx + ') ' + signNum(b) + '=' + ans + '.'], 'line', {m:a*c,b:a*d+b,x:x,y:ans});
+  }
+
+  function genEquationQuadraticFormula(difficulty) {
+    var b = choice([5,7,9,11]), c = rand(2,10);
+    var disc = b*b - 4*c;
+    while (disc <= 0 || Math.sqrt(disc)%1===0) { b = choice([5,7,9,11]); c = rand(2,10); disc = b*b-4*c; }
+    var correct = '(-' + b + ' ± √' + disc + ')/2';
+    return makeCase('equations', difficulty, 'Quadratic Formula', 'Solve x^2 + ' + b + 'x + ' + c + ' = 0.', correct, uniqueWrong(correct,['(' + b + ' ± √' + disc + ')/2','-' + b + ' ± √' + disc,'(-' + b + ' ± √' + (b*b+4*c) + ')/2']), 'Use x=(-b±√(b²-4ac))/(2a).', ['Here a=1, b=' + b + ', c=' + c + '.', 'Discriminant = ' + b + '^2 - 4(' + c + ') = ' + disc + '.', 'So x=' + correct + '.'], 'parabola', {r1:-2,r2:1});
+  }
+
+  function genEquationRadical(difficulty) {
+    var ans = rand(3,12), k = rand(2,6), c = ans + k*k;
+    var prompt = 'Solve √(x - ' + ans + ') = ' + k + '.';
+    var correct = String(c);
+    return makeCase('equations', difficulty, 'Radical Equation', prompt, correct, uniqueWrong(correct,[ans,k*k,c+ans]), 'Square both sides after isolating the radical.', ['Square both sides: x - ' + ans + ' = ' + (k*k) + '.', 'Add ' + ans + ' to both sides.', 'x=' + c + '.', 'Check: √(' + c + '-' + ans + ')=' + k + '.'], 'line', {m:1,b:-ans,x:c,y:k});
+  }
+
+  function genEquationAbsoluteValue(difficulty) {
+    var h = rand(-6,6), k = rand(2,8);
+    var r1 = h+k, r2 = h-k;
+    var prompt = 'Solve |x ' + (h < 0 ? '+ ' + Math.abs(h) : '- ' + h) + '| = ' + k + '.';
+    var correct = r2 + ', ' + r1;
+    return makeCase('equations', difficulty, 'Absolute Value Equation', prompt, correct, uniqueWrong(correct,[String(r1),String(r2),(-r2)+', '+(-r1)]), 'Split into two cases because absolute value means distance.', ['x - (' + h + ')=' + k + ' or x - (' + h + ')=-' + k + '.', 'So x=' + r1 + ' or x=' + r2 + '.', 'Write both solutions: ' + correct + '.'], 'line', {m:1,b:-h,x:r1,y:k});
+  }
+
+  function genInequalityRational(difficulty) {
+    var a = rand(-5,-1), b = rand(2,7);
+    var correct = 'x > ' + a + ', x ≠ ' + b;
+    var prompt = 'Solve the inequality ((x-' + a + ')(x-' + b + ')) / (x-' + b + ') > 0, with domain restrictions considered.';
+    return makeCase('equations', difficulty, 'Rational Inequality', prompt, correct, uniqueWrong(correct,['x < ' + a + ' or x > ' + b,'x > ' + a,'x < ' + b]), 'Canceling a factor does not remove the original domain restriction.', ['Critical values are x=' + a + ' and x=' + b + '.', 'The factor x-' + b + ' cancels, but x=' + b + ' is still excluded from the domain.', 'The simplified sign behaves like x-' + a + '.', 'So x must be greater than ' + a + ', but x cannot equal ' + b + '.'], 'rational', {excluded:b, zero:a});
+  }
+
+  function genPolyZerosMultiplicity(difficulty) {
+    var r1=rand(-5,3), r2=rand(1,7); if(r1===r2) r2+=2;
+    var prompt = 'Find the zeros and their multiplicities for f(x)=(x-' + r1 + ')^2(x-' + r2 + ').';
+    var correct = r1 + ' mult. 2; ' + r2 + ' mult. 1';
+    return makeCase('polyRat', difficulty, 'Zeros and Multiplicity', prompt, correct, uniqueWrong(correct,[r1 + ' mult. 1; ' + r2 + ' mult. 2',(-r1)+' mult. 2; '+(-r2)+' mult. 1','no real zeros']), 'Each factor x-r gives zero r; exponent gives multiplicity.', ['(x-' + r1 + ')^2 gives zero ' + r1 + ' with multiplicity 2.', '(x-' + r2 + ') gives zero ' + r2 + ' with multiplicity 1.'], 'parabola', {r1:r1,r2:r2});
+  }
+
+  function genRationalDomainHole(difficulty) {
+    var hole=rand(-5,5), asym=rand(1,7); if(hole===asym) asym+=2;
+    var prompt = 'For R(x)=((x-' + hole + ')(x+2))/((x-' + hole + ')(x-' + asym + ')), identify the hole and vertical asymptote.';
+    var correct = 'hole at x=' + hole + '; VA x=' + asym;
+    return makeCase('polyRat', difficulty, 'Holes and Asymptotes', prompt, correct, uniqueWrong(correct,['hole at x=' + asym + '; VA x=' + hole,'VA x=' + hole + ' only','hole at x=-2; VA x=' + asym]), 'Canceled denominator factors create holes; uncanceled denominator factors create vertical asymptotes.', ['x-' + hole + ' cancels, so it creates a hole.', 'x-' + asym + ' remains in the denominator, so x=' + asym + ' is a vertical asymptote.'], 'rational', {excluded:hole, zero:-2});
+  }
+
+  function genRationalAsymptote(difficulty) {
+    var a=rand(2,6), b=rand(-5,5), c=rand(1,5);
+    var correct = 'y=' + a;
+    return makeCase('polyRat', difficulty, 'Horizontal Asymptote', 'Find the horizontal asymptote of R(x)=(' + a + 'x^2 ' + signNum(b) + 'x + 1)/(x^2 ' + signNum(c) + ').', correct, uniqueWrong(correct,['y=0','x=' + a,'y=' + b]), 'For equal degrees, divide leading coefficients.', ['Numerator and denominator both have degree 2.', 'Leading coefficient ratio is ' + a + '/1.', 'So horizontal asymptote is ' + correct + '.'], 'rational', {excluded:-c, zero:b});
+  }
+
+  function genPolynomialEndBehavior(difficulty) {
+    var coeff = choice([-3,-2,2,3]), deg = choice([3,5]);
+    var correct = coeff > 0 ? 'falls left, rises right' : 'rises left, falls right';
+    return makeCase('polyRat', difficulty, 'Polynomial End Behavior', 'Describe the end behavior of f(x)=' + coeff + 'x^' + deg + ' + lower-degree terms.', correct, uniqueWrong(correct,['rises both ends','falls both ends','rises left, rises right']), 'Odd degree goes opposite directions; sign decides which side rises.', ['Degree is odd.', 'Leading coefficient is ' + (coeff>0?'positive':'negative') + '.', 'So the graph ' + correct + '.'], 'parabola', {r1:-2,r2:2});
+  }
+
+  function genLogEquation(difficulty) {
+    var ans=rand(3,12), base=choice([2,3,5]);
+    var val=Math.pow(base,2);
+    var prompt = 'Solve log_' + base + '(x - ' + ans + ') = 2.';
+    var correct = String(ans + val);
+    return makeCase('expLog', difficulty, 'Logarithmic Equation', prompt, correct, uniqueWrong(correct,[ans,val,ans-val]), 'Rewrite in exponential form.', ['log_' + base + '(x-' + ans + ')=2 means x-' + ans + '=' + base + '^2.', 'x-' + ans + '=' + val + '.', 'x=' + (ans+val) + '.'], 'exp', {base:base,pow:2});
+  }
+
+  function genExpEquation(difficulty) {
+    var base=choice([2,3,5]), a=rand(2,5), b=rand(-4,4), rhs=Math.pow(base,a);
+    var prompt = 'Solve ' + base + '^(x ' + signNum(b) + ') = ' + rhs + '.';
+    var correct = String(a-b);
+    return makeCase('expLog', difficulty, 'Exponential Equation', prompt, correct, uniqueWrong(correct,[a+b,a,b]), 'Use matching bases and set exponents equal.', ['Right side is ' + base + '^' + a + '.', 'So x ' + signNum(b) + ' = ' + a + '.', 'x=' + (a-b) + '.'], 'exp', {base:base,pow:a});
+  }
+
+  function genLogProperties(difficulty) {
+    var n=rand(2,5);
+    var correct = n + 'log_b(x) + log_b(y)';
+    return makeCase('expLog', difficulty, 'Log Properties', 'Expand log_b(x^' + n + 'y).', correct, uniqueWrong(correct,['log_b(' + n + 'x+y)','log_b(x^' + n + ')log_b(y)','log_b(x)+' + n + 'log_b(y)']), 'Product becomes sum; powers move in front.', ['log_b(x^' + n + 'y)=log_b(x^' + n + ')+log_b(y).', 'Move exponent to front: ' + correct + '.'], 'exp', {base:2,pow:n});
+  }
+
+  function genCompoundInterest(difficulty) {
+    var P=choice([500,1000,2000]), r=choice([0.04,0.05,0.06]), t=choice([2,3,4]);
+    var ans = Math.round(P*Math.pow(1+r,t));
+    return makeCase('expLog', difficulty, 'Exponential Model', 'A deposit of $' + P + ' grows at ' + (r*100) + '% annually. Estimate the value after ' + t + ' years.', '$' + ans, uniqueWrong('$'+ans,['$'+Math.round(P*(1+r*t)),'$'+Math.round(P*Math.pow(1+r,t+1)),'$'+Math.round(P*Math.pow(1-r,t))]), 'Use A=P(1+r)^t.', ['A=' + P + '(1+' + r + ')^' + t + '.', 'A≈$' + ans + '.'], 'exp', {base:2,pow:t});
+  }
+
+  function genTrigExactValue(difficulty) {
+    var item = choice([{q:'sin(π/6)',a:'1/2'},{q:'cos(π/3)',a:'1/2'},{q:'tan(π/4)',a:'1'},{q:'sin(π/3)',a:'sqrt(3)/2'}]);
+    return makeCase('trigFuncs', difficulty, 'Exact Unit Circle Value', 'Evaluate ' + item.q + '.', item.a, uniqueWrong(item.a,['sqrt(2)/2','sqrt(3)/2','0']), 'Use special-angle unit circle values.', ['Locate the angle on the unit circle.', 'Read the correct sine/cosine/tangent value.', item.q + '=' + item.a + '.'], 'unitCircle', {val:item.a});
+  }
+
+  function genTrigRightTriangle(difficulty) { return genTrigFuncsOld(difficulty); }
+
+  function genTrigGraphFeatures(difficulty) {
+    var A=rand(2,5), B=choice([2,3,4]);
+    var periodMap = {2:'π',3:'2π/3',4:'π/2'};
+    var correct = 'amplitude ' + A + ', period ' + periodMap[B];
+    return makeCase('trigFuncs', difficulty, 'Trig Graph Features', 'For y=' + A + 'sin(' + B + 'x), identify amplitude and period.', correct, uniqueWrong(correct,['amplitude '+B+', period '+periodMap[B],'amplitude '+A+', period '+B,'amplitude '+A+', period 2π']), 'Amplitude is |A|; period is 2π/B.', ['Amplitude=' + A + '.', 'Period=2π/' + B + '=' + periodMap[B] + '.'], 'unitCircle', {val:'period'});
+  }
+
+  function genRadiansDegrees(difficulty) {
+    var deg=choice([30,45,60,90,120,150]);
+    var map={30:'π/6',45:'π/4',60:'π/3',90:'π/2',120:'2π/3',150:'5π/6'};
+    return makeCase('trigFuncs', difficulty, 'Degree-Radian Conversion', 'Convert ' + deg + '° to radians.', map[deg], uniqueWrong(map[deg],['π/'+deg, deg+'π/180','π/2']), 'Multiply degrees by π/180.', [deg + '° × π/180 = ' + map[deg] + '.'], 'unitCircle', {val:map[deg]});
+  }
+
+  function genTrigIdentitySimplify(difficulty) {
+    var correct='sec^2(x)';
+    return makeCase('trigIds', difficulty, 'Identity Simplification', 'Simplify 1 + tan^2(x).', correct, uniqueWrong(correct,['sin^2(x)','cos^2(x)','tan^2(x)']), 'Use 1+tan²x=sec²x.', ['From the Pythagorean identities, 1+tan²(x)=sec²(x).'], 'unitCircle', {val:'identity'});
+  }
+
+  function genTrigEquationInterval(difficulty) {
+    var correct='π/6, 5π/6';
+    return makeCase('trigIds', difficulty, 'Trig Equation on Interval', 'Solve sin(x)=1/2 on [0,2π).', correct, uniqueWrong(correct,['π/6 only','π/3, 2π/3','5π/6, 7π/6']), 'Find all unit circle angles with sine 1/2.', ['Reference angle is π/6.', 'Sine is positive in Quadrants I and II.', 'So x=π/6, 5π/6.'], 'unitCircle', {val:'1/2'});
+  }
+
+  function genInverseTrig(difficulty) {
+    return makeCase('trigIds', difficulty, 'Inverse Trig Value', 'Evaluate arcsin(1/2).', 'π/6', uniqueWrong('π/6',['5π/6','π/3','-π/6']), 'arcsin returns values in [-π/2,π/2].', ['sin(π/6)=1/2.', 'π/6 is in arcsin range.', 'So arcsin(1/2)=π/6.'], 'unitCircle', {val:'1/2'});
+  }
+
+  function genDoubleAngle(difficulty) {
+    return makeCase('trigIds', difficulty, 'Double-Angle Identity', 'Rewrite cos(2x) using sine and cosine.', 'cos^2(x)-sin^2(x)', uniqueWrong('cos^2(x)-sin^2(x)',['sin^2(x)-cos^2(x)','2sin(x)cos(x)','cos(x)-sin(x)']), 'Use the cosine double-angle identity.', ['One valid identity is cos(2x)=cos²(x)-sin²(x).'], 'unitCircle', {val:'identity'});
+  }
+
+  function genLawOfCosines(difficulty) { return genApplicationsOld(difficulty); }
+
+  function genLawOfSines(difficulty) {
+    return makeCase('applications', difficulty, 'Law of Sines', 'In triangle ABC, A=30°, B=45°, and a=10. Which equation correctly finds b?', 'b/sin45° = 10/sin30°', uniqueWrong('b/sin45° = 10/sin30°',['b/sin30° = 10/sin45°','b/45 = 10/30','b=10sin30°/sin45°']), 'Match each side with its opposite angle.', ['a is opposite A, b is opposite B.', 'Use b/sinB = a/sinA.', 'So b/sin45° = 10/sin30°.'], 'triangleLaw', {a:10,b:0,c2:0});
+  }
+
+  function genTrigArea(difficulty) {
+    var a=rand(5,10), b=rand(4,9), area=a*b/4;
+    return makeCase('applications', difficulty, 'Trig Triangle Area', 'Find the area of a triangle with sides ' + a + ' and ' + b + ' and included angle 30°.', fmt(area), uniqueWrong(area,[a*b/2,a+b,a*b]), 'Use Area=1/2 ab sin(C).', ['Area=1/2(' + a + ')(' + b + ')sin30°.', 'sin30°=1/2.', 'Area=' + area + '.'], 'triangleLaw', {a:a,b:b,c2:0});
+  }
+
+  function genVectorComponents(difficulty) {
+    var mag=choice([10,12,20]), angle=30;
+    var correct='<' + fmt(mag*Math.sqrt(3)/2) + ', ' + fmt(mag/2) + '>';
+    return makeCase('applications', difficulty, 'Vector Components', 'Find components of a vector with magnitude ' + mag + ' at 30°.', correct, uniqueWrong(correct,['<' + fmt(mag/2) + ', ' + fmt(mag*Math.sqrt(3)/2) + '>','<' + mag + ', 30>','<' + fmt(mag*Math.sqrt(3)) + ', ' + mag + '>']), 'Use <r cosθ, r sinθ>.', ['x=' + mag + 'cos30°.', 'y=' + mag + 'sin30°.', 'Components are ' + correct + '.'], 'triangleLaw', {a:mag,b:0,c2:0});
+  }
+
+  function genSystemElimination(difficulty) {
+    var x=rand(-3,5), y=rand(-4,6), a=2,b=3,c=4,d=-1, e=a*x+b*y, f=c*x+d*y;
+    return makeCase('systems', difficulty, 'Elimination System', 'Solve: 2x+3y=' + e + ' and 4x-y=' + f + '.', '('+x+', '+y+')', uniqueWrong('('+x+', '+y+')',['('+y+', '+x+')','('+(x+1)+', '+y+')','('+x+', '+(y-1)+')']), 'Eliminate or substitute.', ['The ordered pair must satisfy both equations.', 'Substitution/checking gives ('+x+', '+y+').'], 'system', {x:x,y:y,a:a,b:b,c:c,d:d,e:e,f:f});
+  }
+
+  function genMatrixDeterminant(difficulty) {
+    var a=rand(1,5),b=rand(1,5),c=rand(1,5),d=rand(1,5), det=a*d-b*c;
+    return makeCase('systems', difficulty, '2x2 Determinant', 'Find the determinant of [[ '+a+', '+b+' ], [ '+c+', '+d+' ]].', String(det), uniqueWrong(det,[a*d+b*c,a+b+c+d,a*d]), 'For [[a,b],[c,d]], determinant is ad-bc.', ['det=' + a + '(' + d + ')-' + b + '(' + c + ')=' + det + '.'], 'system', {x:0,y:0,a:a,b:b,c:c,d:d,e:0,f:0});
+  }
+
+  function genThreeVariableSystem(difficulty) {
+    return makeCase('systems', difficulty, 'Three-Variable System', 'If x+y+z=9, x=2, and y=3, find z.', '4', uniqueWrong('4',['5','3','14']), 'Substitute known x and y.', ['2+3+z=9.', '5+z=9.', 'z=4.'], 'system', {x:2,y:3,a:1,b:1,c:2,d:-1,e:5,f:1});
+  }
+
+  function genMatrixInverseCondition(difficulty) {
+    return makeCase('systems', difficulty, 'Matrix Inverse Condition', 'A 2x2 matrix has determinant 0. What does that mean?', 'no inverse', uniqueWrong('no inverse',['always one inverse','determinant is 1','matrix must be identity']), 'A square matrix is invertible only when determinant is nonzero.', ['det(A)=0 means A is singular.', 'So it has no inverse.'], 'system', {x:0,y:0,a:1,b:2,c:2,d:4,e:0,f:0});
+  }
+
+  function genCircleEquation(difficulty) { return genAnalyticOld(difficulty); }
+
+  function genEllipseStandard(difficulty) {
+    return makeCase('analytic', difficulty, 'Ellipse Standard Form', 'Identify the conic: x^2/9 + y^2/4 = 1.', 'ellipse', uniqueWrong('ellipse',['circle','hyperbola','parabola']), 'An ellipse adds two positive squared terms with unequal denominators.', ['Both squared terms are positive and added.', 'Denominators are different.', 'So it is an ellipse.'], 'circle', {h:0,k:0,r:3});
+  }
+
+  function genParabolaVertex(difficulty) {
+    var h=rand(-4,4), k=rand(-5,5);
+    var correct='('+h+', '+k+')';
+    return makeCase('analytic', difficulty, 'Parabola Vertex', 'Find the vertex of y=2(x-' + h + ')^2 ' + signNum(k) + '.', correct, uniqueWrong(correct,['('+(-h)+', '+k+')','('+h+', '+(-k)+')','(0, '+k+')']), 'Vertex form y=a(x-h)^2+k has vertex (h,k).', ['h=' + h + ', k=' + k + '.', 'Vertex=' + correct + '.'], 'parabola', {r1:h-1,r2:h+1});
+  }
+
+  function genDistanceMidpoint(difficulty) {
+    var x1=rand(-5,0), y1=rand(-5,0), x2=x1+6, y2=y1+8;
+    var correct='10';
+    return makeCase('analytic', difficulty, 'Distance Formula', 'Find the distance between ('+x1+', '+y1+') and ('+x2+', '+y2+').', correct, uniqueWrong(correct,['14','7','√10']), 'Use distance formula.', ['Δx=6 and Δy=8.', 'Distance=√(6²+8²)=√100=10.'], 'line', {m:(y2-y1)/(x2-x1),b:y1-((y2-y1)/(x2-x1))*x1,x:x2,y:y2});
+  }
+
+  function genArithmeticSeries(difficulty) {
+    var a1=rand(2,8), d=rand(2,6), n=rand(6,12), an=a1+d*(n-1), sum=n*(a1+an)/2;
+    return makeCase('seqComb', difficulty, 'Arithmetic Series', 'Find S_' + n + ' for arithmetic sequence a₁=' + a1 + ', d=' + d + '.', String(sum), uniqueWrong(sum,[an,a1+d*n,n*an]), 'Find a_n, then use S_n=n(a₁+a_n)/2.', ['a_' + n + '=' + an + '.', 'S_' + n + '=' + n + '(' + a1 + '+' + an + ')/2=' + sum + '.'], 'sequence', {a1:a1,d:d,n:n});
+  }
+
+  function genGeometricSequence(difficulty) {
+    var a1=choice([2,3,4]), r=choice([2,3]), n=rand(4,6), an=a1*Math.pow(r,n-1);
+    return makeCase('seqComb', difficulty, 'Geometric Sequence', 'Find a_' + n + ' for geometric sequence a₁=' + a1 + ', r=' + r + '.', String(an), uniqueWrong(an,[a1+r*(n-1),a1*Math.pow(r,n),an/r]), 'Use a_n=a₁r^(n-1).', ['a_' + n + '=' + a1 + '(' + r + ')^' + (n-1) + '=' + an + '.'], 'sequence', {a1:a1,d:r,n:n});
+  }
+
+  function genCombinationProblem(difficulty) {
+    return makeCase('seqComb', difficulty, 'Combinations', 'How many ways can 3 students be chosen from 8?', '56', uniqueWrong('56',['336','24','11']), 'Order does not matter, so use combinations.', ['C(8,3)=8!/(3!5!).', 'C(8,3)=56.'], 'sequence', {a1:1,d:2,n:8});
+  }
+
+  function genBinomialCoefficient(difficulty) {
+    return makeCase('seqComb', difficulty, 'Binomial Coefficient', 'What is the coefficient of x^2 in (x+1)^5?', '10', uniqueWrong('10',['5','20','15']), 'Use binomial coefficients.', ['The x^2 term chooses x from 2 of the 5 factors.', 'Coefficient is C(5,2)=10.'], 'sequence', {a1:1,d:1,n:5});
+  }
+
+  function genTrigFuncsOld(difficulty) {
+    var t = choice([[3,4,5],[5,12,13],[8,15,17],[7,24,25]]), opp=t[0], adj=t[1], hyp=t[2];
+    return makeCase('trigFuncs', difficulty, 'Right Triangle Trig', 'Angle theta has opposite side ' + opp + ', adjacent side ' + adj + ', and hypotenuse ' + hyp + '. Find sin(theta).', opp + '/' + hyp, [adj + '/' + hyp, opp + '/' + adj, hyp + '/' + opp], 'Sine is opposite over hypotenuse.', ['sin(theta)=' + opp + '/' + hyp + '.'], 'triangle', {opp:opp,adj:adj,hyp:hyp});
+  }
+
+  function genApplicationsOld(difficulty) {
+    var a = rand(4,9), b = rand(5,10), c2 = a*a+b*b-a*b;
+    return makeCase('applications', difficulty, 'Law of Cosines', 'Two sides are ' + a + ' and ' + b + ', and the included angle is 60 degrees. Find c^2.', fmt(c2), [fmt(a*a+b*b), fmt(a*b), fmt(c2+2*a)], 'Use c^2=a^2+b^2-2ab cos(C).', ['cos(60)=1/2.', 'c^2=' + (a*a) + '+' + (b*b) + '-' + (a*b) + '=' + c2 + '.'], 'triangleLaw', {a:a,b:b,c2:c2});
+  }
+
+  function genAnalyticOld(difficulty) {
+    var h=rand(-5,5), k=rand(-5,5), r=rand(2,7), eq=circleTerm('x',h)+' + '+circleTerm('y',k)+' = '+(r*r);
+    return makeCase('analytic', difficulty, 'Circle Equation', 'A circle has center (' + h + ', ' + k + ') and radius ' + r + '. What is its equation?', eq, [circleTerm('x',-h)+' + '+circleTerm('y',-k)+' = '+(r*r), circleTerm('x',h)+' + '+circleTerm('y',k)+' = '+r, 'x^2 + y^2 = ' + (r*r)], 'Use (x-h)^2+(y-k)^2=r^2.', ['Substitute h, k, and r.'], 'circle', {h:h,k:k,r:r});
+  }
+
+
+  function genHonorsPiecewise(difficulty) {
+    var a = rand(2,5);
+    var b = rand(-4,4);
+    var x = rand(-5,-1);
+    var y = a*x + b;
+    var prompt = 'For f(x)={ ' + a + 'x ' + signNum(b) + ' if x<0; x^2-1 if x≥0 }, find f(' + x + ').';
+    return makeCase('graphs', difficulty, 'Challenge Problem', prompt, fmt(y), uniqueWrong(y,[x*x-1,a*x,y+a]), 'Use the branch that matches the input value.', ['Because ' + x + '<0, use f(x)=' + a + 'x ' + signNum(b) + '.', 'f(' + x + ')=' + a + '(' + x + ') ' + signNum(b) + '=' + y + '.'], 'line', {m:a,b:b,x:x,y:y});
+  }
+
+  function genHonorsInverseComposition(difficulty) {
+    var a = rand(2,5), b = rand(-6,6), x = rand(-4,6);
+    var ans = x;
+    var prompt = 'If f(x)=' + a + 'x ' + signNum(b) + ', evaluate f⁻¹(f(' + x + ')).';
+    return makeCase('graphs', difficulty, 'Challenge Problem', prompt, fmt(ans), uniqueWrong(ans,[a*x+b,x+b,a*x]), 'A function and its inverse undo each other.', ['f⁻¹(f(x))=x for inputs in the domain.', 'So f⁻¹(f(' + x + '))=' + x + '.'], 'line', {m:a,b:b,x:x,y:a*x+b});
+  }
+
+  function genHonorsParameterQuadratic(difficulty) {
+    var r = rand(-5,5);
+    var k = r*r;
+    var prompt = 'For what value of k does x^2 - ' + (2*r) + 'x + k = 0 have exactly one real solution?';
+    return makeCase('equations', difficulty, 'Challenge Problem', prompt, fmt(k), uniqueWrong(k,[k+1,Math.abs(2*r),-k]), 'Exactly one real solution means the discriminant is 0.', ['For ax²+bx+c, discriminant is b²-4ac.', 'Here b=' + (-2*r) + ' and c=k.', 'Set (' + (-2*r) + ')²-4k=0.', 'So k=' + k + '.'], 'parabola', {r1:r,r2:r});
+  }
+
+  function genHonorsNestedAbsolute(difficulty) {
+    var a = rand(2,6);
+    var c = rand(1,4);
+    var ans = '2 solutions';
+    var prompt = 'How many real solutions does ||x-' + a + '|-' + c + '|=0 have?';
+    return makeCase('equations', difficulty, 'Challenge Problem', prompt, ans, uniqueWrong(ans,['0 solutions','1 solution','4 solutions']), 'Set the inside absolute-value expression equal to 0.', ['||x-' + a + '|-' + c + '|=0 means |x-' + a + '|-' + c + '=0.', 'So |x-' + a + '|=' + c + '.', 'That gives x=' + (a+c) + ' or x=' + (a-c) + '.', 'There are 2 real solutions.'], 'line', {m:1,b:-a,x:a+c,y:c});
+  }
+
+  function genHonorsObliqueAsymptote(difficulty) {
+    var c = rand(2,6);
+    var prompt = 'Find the slant asymptote of R(x)=(x^2+' + c + 'x+1)/(x+1).';
+    var correct = 'y=x+' + (c-1);
+    return makeCase('polyRat', difficulty, 'Challenge Problem', prompt, correct, uniqueWrong(correct,['y=x+' + c,'y=' + c,'x=-1']), 'Divide the numerator by the denominator.', ['Divide x²+' + c + 'x+1 by x+1.', 'The quotient is x+' + (c-1) + ' with a remainder.', 'The slant asymptote is y=x+' + (c-1) + '.'], 'rational', {excluded:-1, zero:-(c-1)});
+  }
+
+  function genHonorsPolynomialRemainder(difficulty) {
+    var r = rand(-4,5);
+    var ans = r*r*r - 2*r + 5;
+    var prompt = 'Find the remainder when P(x)=x^3-2x+5 is divided by x-' + r + '.';
+    return makeCase('polyRat', difficulty, 'Challenge Problem', prompt, fmt(ans), uniqueWrong(ans,[ans+r,r,0]), 'Use the Remainder Theorem: remainder is P(r).', ['Compute P(' + r + ')=' + r + '^3-2(' + r + ')+5.', 'The remainder is ' + ans + '.'], 'parabola', {r1:r-1,r2:r+1});
+  }
+
+  function genHonorsLogDomainEquation(difficulty) {
+    var ans = rand(4,12);
+    var prompt = 'Solve log(x-2)+log(x+1)=log(' + ((ans-2)*(ans+1)) + ').';
+    return makeCase('expLog', difficulty, 'Challenge Problem', prompt, fmt(ans), uniqueWrong(ans,[2,-1,ans-3]), 'Combine logs, solve, then check domain x>2.', ['Combine: log((x-2)(x+1))=log(' + ((ans-2)*(ans+1)) + ').', 'So (x-2)(x+1)=' + ((ans-2)*(ans+1)) + '.', 'The valid solution with x>2 is x=' + ans + '.'], 'exp', {base:10,pow:2});
+  }
+
+  function genHonorsExpSubstitution(difficulty) {
+    var t = rand(2,5);
+    var rhs = t*t + t;
+    var ans = 'x=log₂(' + t + ')';
+    var prompt = 'Solve 4^x + 2^x = ' + rhs + ' in exact form.';
+    return makeCase('expLog', difficulty, 'Challenge Problem', prompt, ans, uniqueWrong(ans,['x=' + t,'x=2','x=log₂(' + rhs + ')']), 'Let u=2^x, so 4^x=(2^x)^2=u².', ['Let u=2^x.', 'Then u²+u=' + rhs + '.', 'u=' + t + ' is the positive solution.', 'So 2^x=' + t + ', giving x=log₂(' + t + ').'], 'exp', {base:2,pow:t});
+  }
+
+  function genHonorsTrigGraphShift(difficulty) {
+    var A = rand(2,4), B = 2, C = choice(['π/4','π/6']);
+    var correct = 'amplitude ' + A + ', period π, shift right ' + C;
+    var prompt = 'For y=' + A + 'sin(2(x-' + C + ')), identify amplitude, period, and phase shift.';
+    return makeCase('trigFuncs', difficulty, 'Challenge Problem', prompt, correct, uniqueWrong(correct,['amplitude 2, period ' + A + ', shift right ' + C,'amplitude ' + A + ', period 2π, shift left ' + C,'amplitude ' + A + ', period π, shift left ' + C]), 'Use amplitude |A|, period 2π/B, and x-C shifts right C.', ['Amplitude=' + A + '.', 'Period=2π/2=π.', 'x-' + C + ' means shift right ' + C + '.'], 'unitCircle', {val:'shift'});
+  }
+
+  function genHonorsUnitCircleSymmetry(difficulty) {
+    var correct = '-sqrt(3)/2';
+    return makeCase('trigFuncs', difficulty, 'Challenge Problem', 'Evaluate cos(5π/6).', correct, uniqueWrong(correct,['sqrt(3)/2','1/2','-1/2']), '5π/6 is in Quadrant II with reference angle π/6.', ['Cosine is negative in Quadrant II.', 'cos(π/6)=sqrt(3)/2.', 'Therefore cos(5π/6)=-sqrt(3)/2.'], 'unitCircle', {val:correct});
+  }
+
+  function genHonorsTrigIdentityTransform(difficulty) {
+    var correct = '1/(1+sin(x))';
+    return makeCase('trigIds', difficulty, 'Challenge Problem', 'Simplify (1-sin(x))/cos^2(x).', correct, uniqueWrong(correct,['1/(1-sin(x))','sec^2(x)-tan(x)','1+sin(x)']), 'Use cos²x=1-sin²x=(1-sin x)(1+sin x).', ['cos²x=(1-sin x)(1+sin x).', 'Cancel the factor 1-sin x.', 'The result is 1/(1+sin x).'], 'unitCircle', {val:'identity'});
+  }
+
+  function genHonorsTrigEquationQuadratic(difficulty) {
+    var correct = '0, π/6, 5π/6, π';
+    return makeCase('trigIds', difficulty, 'Challenge Problem', 'Solve 2sin²(x)-sin(x)=0 on [0,π].', correct, uniqueWrong(correct,['π/6, 5π/6','π/6 only','0, π']), 'Factor as sin(x)(2sin(x)-1)=0.', ['2sin²x-sinx=sinx(2sinx-1).', 'sinx=0 or sinx=1/2.', 'On [0,π], sinx=0 gives 0 and π.', 'On [0,π], sinx=1/2 gives π/6 and 5π/6.', 'So the full solution is 0, π/6, 5π/6, π.'], 'unitCircle', {val:'1/2'});
+  }
+
+  function genHonorsAmbiguousSSA(difficulty) {
+    return makeCase('applications', difficulty, 'Challenge Problem', 'In triangle ABC, A=30°, a=6, and b=10. How many triangles are possible?', '2', uniqueWrong('2',['0','1','infinitely many']), 'SSA can create 0, 1, or 2 triangles. Compare height b sin A with a.', ['Height = b sin A = 10(1/2)=5.', 'Since height < a < b, because 5<6<10, there are 2 possible triangles.'], 'triangleLaw', {a:6,b:10,c2:0});
+  }
+
+  function genHonorsVectorDotProduct(difficulty) {
+    var a=rand(2,6), b=rand(2,6);
+    var ans = a*b;
+    return makeCase('applications', difficulty, 'Challenge Problem', 'Find the dot product of <' + a + ', 0> and <0, ' + b + '> after rotating the first vector 90° counterclockwise.', fmt(ans), uniqueWrong(ans,[0,a+b,a*b*-1]), 'A 90° counterclockwise rotation sends <a,0> to <0,a>.', ['Rotated vector is <0,' + a + '>.', 'Dot with <0,' + b + '> gives 0·0+' + a + '·' + b + '=' + ans + '.'], 'triangleLaw', {a:a,b:b,c2:0});
+  }
+
+  function genHonorsParameterSystem(difficulty) {
+    var k = rand(2,6);
+    return makeCase('systems', difficulty, 'Challenge Problem', 'For what value of k does the system x+2y=3 and 2x+ky=6 have infinitely many solutions?', '4', uniqueWrong('4',[String(k),'2','6']), 'The second equation must be a multiple of the first.', ['Double the first equation: 2x+4y=6.', 'So k must be 4 for the equations to match exactly.'], 'system', {x:0,y:0,a:1,b:2,c:2,d:4,e:3,f:6});
+  }
+
+  function genHonorsMatrixEquation(difficulty) {
+    return makeCase('systems', difficulty, 'Challenge Problem', 'If A is invertible and AX=B, solve for X.', 'X=A⁻¹B', uniqueWrong('X=A⁻¹B',['X=BA⁻¹','X=AB','X=B/A']), 'Left-multiply both sides by A⁻¹.', ['AX=B.', 'A⁻¹AX=A⁻¹B.', 'IX=A⁻¹B, so X=A⁻¹B.'], 'system', {x:0,y:0,a:1,b:2,c:3,d:4,e:0,f:0});
+  }
+
+  function genHonorsTangentCircle(difficulty) {
+    var r=rand(2,6), slope=choice([1,-1,2]);
+    return makeCase('analytic', difficulty, 'Challenge Problem', 'A line tangent to a circle is drawn at a point on the circle. What is true about the tangent line and radius to the point of tangency?', 'perpendicular', uniqueWrong('perpendicular',['parallel','same line','unrelated']), 'A tangent line is perpendicular to the radius at the tangent point.', ['This is a key circle theorem.', 'Radius to point of tangency is perpendicular to the tangent line.'], 'circle', {h:0,k:0,r:r});
+  }
+
+  function genHonorsConicCompleteSquare(difficulty) {
+    var h=rand(-4,4), k=rand(-4,4), r=rand(3,7);
+    var prompt = 'Rewrite x^2 ' + signNum(-2*h) + 'x + y^2 ' + signNum(-2*k) + 'y = ' + (r*r-h*h-k*k) + ' as a circle. What is the center?';
+    var correct = '(' + h + ', ' + k + ')';
+    return makeCase('analytic', difficulty, 'Challenge Problem', prompt, correct, uniqueWrong(correct,['(' + (-h) + ', ' + (-k) + ')','(0, 0)','(' + h + ', ' + (-k) + ')']), 'Complete the square for x and y.', ['Move terms into x and y groups.', 'x² ' + signNum(-2*h) + 'x completes to (x ' + (h < 0 ? '+ ' + Math.abs(h) : '- ' + h) + ')² after adding ' + (h*h) + '.', 'y² ' + signNum(-2*k) + 'y completes to (y ' + (k < 0 ? '+ ' + Math.abs(k) : '- ' + k) + ')² after adding ' + (k*k) + '.', 'The center is read from the completed-square form: (' + h + ', ' + k + ').'], 'circle', {h:h,k:k,r:r});
+  }
+
+  function genHonorsRecursiveSequence(difficulty) {
+    var a1=rand(1,5), d=rand(2,6), n=5, ans=a1+d*(n-1);
+    return makeCase('seqComb', difficulty, 'Challenge Problem', 'A sequence is defined by a₁=' + a1 + ' and aₙ=aₙ₋₁+' + d + '. Find a₅.', fmt(ans), uniqueWrong(ans,[a1+d*5,a1*d,ans-d]), 'This is arithmetic because each term adds the same number.', ['a₂=' + (a1+d) + '.', 'a₃=' + (a1+2*d) + '.', 'a₄=' + (a1+3*d) + '.', 'a₅=' + ans + '.'], 'sequence', {a1:a1,d:d,n:n});
+  }
+
+  function genHonorsBinomialTerm(difficulty) {
+    return makeCase('seqComb', difficulty, 'Challenge Problem', 'Find the coefficient of x^3 in (2x-1)^5.', '80', uniqueWrong('80',['-80','40','-40']), 'Choose 3 factors to contribute 2x and 2 factors to contribute -1.', ['Coefficient = C(5,3)(2)^3(-1)^2.', 'C(5,3)=10 and 2^3=8.', 'Since (-1)^2 is positive, the coefficient is 10·8=80.'], 'sequence', {a1:1,d:1,n:5});
+  }
+
+
+  function genSlopeFromTwoPoints(difficulty) {
+    var x1 = rand(-5,1), y1 = rand(-5,5), dx = rand(2,6), m = rand(-4,5) || 2;
+    var x2 = x1 + dx, y2 = y1 + m*dx;
+    var correct = fmt(m);
+    return makeCase('graphs', difficulty, 'Slope from Two Points', 'Find the slope of the line through (' + x1 + ', ' + y1 + ') and (' + x2 + ', ' + y2 + ').', correct, uniqueWrong(correct,[m+1, dx, y2-y1]), 'Slope is change in y divided by change in x.', ['m=(' + y2 + '-' + y1 + ')/(' + x2 + '-' + x1 + ').', 'm=' + (y2-y1) + '/' + dx + '=' + m + '.'], 'line', {m:m,b:y1-m*x1,x:x2,y:y2});
+  }
+
+  function genAverageRateChange(difficulty) {
+    var a = rand(1,3), x1 = rand(-3,0), x2 = rand(2,5);
+    var y1 = a*x1*x1, y2 = a*x2*x2;
+    var ans = (y2-y1)/(x2-x1);
+    return makeCase('graphs', difficulty, 'Average Rate of Change', 'Find the average rate of change of f(x)=' + a + 'x^2 from x=' + x1 + ' to x=' + x2 + '.', fmt(ans), uniqueWrong(ans,[a*(x1+x2), y2-y1, ans+a]), 'Average rate of change is [f(b)-f(a)]/(b-a).', ['f(' + x1 + ')=' + y1 + ' and f(' + x2 + ')=' + y2 + '.', 'Rate=(' + y2 + '-' + y1 + ')/(' + x2 + '-' + x1 + ')=' + ans + '.'], 'parabola', {r1:x1,r2:x2});
+  }
+
+  function genDomainSquareRoot(difficulty) {
+    var h = rand(-6,6);
+    var correct = 'x ≥ ' + h;
+    return makeCase('graphs', difficulty, 'Domain of a Square-Root Function', 'Find the domain of f(x)=√(x ' + (h < 0 ? '+ ' + Math.abs(h) : '- ' + h) + ').', correct, uniqueWrong(correct,['x > ' + h,'x ≤ ' + h,'all real numbers']), 'The expression under a square root must be nonnegative.', ['Require x-' + h + ' ≥ 0.', 'So x ≥ ' + h + '.'], 'line', {m:1,b:-h,x:h,y:0});
+  }
+
+  function genFindInverseLinear(difficulty) {
+    var a = rand(2,6), b = rand(-7,7);
+    var correct = '(x ' + (b < 0 ? '+ ' + Math.abs(b) : '- ' + b) + ')/' + a;
+    return makeCase('graphs', difficulty, 'Inverse of a Linear Function', 'Find f⁻¹(x) for f(x)=' + a + 'x ' + signNum(b) + '.', correct, uniqueWrong(correct,['(' + a + 'x ' + signNum(b) + ')','(x ' + signNum(b) + ')/' + a,'x/' + a + ' ' + signNum(b)]), 'Set y=f(x), switch x and y, then solve for y.', ['y=' + a + 'x ' + signNum(b) + '.', 'Switch: x=' + a + 'y ' + signNum(b) + '.', 'Solve: y=' + correct + '.'], 'line', {m:a,b:b,x:1,y:a+b});
+  }
+
+  function genComplexRoots(difficulty) {
+    var k = rand(2,9);
+    var correct = '±' + k + 'i';
+    return makeCase('equations', difficulty, 'Complex Solutions', 'Solve x^2 + ' + (k*k) + ' = 0.', correct, uniqueWrong(correct,[String(k),'-' + k + ', ' + k,'no solution']), 'Move the constant, then take the square root of a negative number.', ['x²=-' + (k*k) + '.', 'x=±√(-' + (k*k) + ')=±' + k + 'i.'], 'parabola', {r1:-1,r2:1});
+  }
+
+  function genAbsoluteInequality(difficulty) {
+    var h=rand(-5,5), k=rand(2,6), lo=h-k, hi=h+k;
+    var correct = lo + ' < x < ' + hi;
+    return makeCase('equations', difficulty, 'Absolute Value Inequality', 'Solve |x ' + (h < 0 ? '+ ' + Math.abs(h) : '- ' + h) + '| < ' + k + '.', correct, uniqueWrong(correct,['x < ' + lo + ' or x > ' + hi, lo + ' ≤ x ≤ ' + hi, 'x > ' + hi]), 'Less-than absolute value means inside the interval.', ['|' + 'x-' + h + '|<' + k + ' means -' + k + '<x-' + h + '<' + k + '.', 'Add ' + h + ' to all parts.', 'So ' + correct + '.'], 'line', {m:1,b:-h,x:h,y:0});
+  }
+
+  function genLinearFormulaSolve(difficulty) {
+    var m=rand(2,8), b=rand(-5,5), y=rand(10,30), x=(y-b)/m;
+    while (x !== Math.floor(x)) { y=rand(10,30); x=(y-b)/m; }
+    return makeCase('equations', difficulty, 'Solving a Formula', 'Solve y=mx+b for x, then find x when y=' + y + ', m=' + m + ', b=' + b + '.', fmt(x), uniqueWrong(x,[y/m,(y+b)/m,y-b]), 'Rearrange first: x=(y-b)/m.', ['y=mx+b.', 'Subtract b: y-b=mx.', 'Divide by m: x=(y-b)/m.', 'x=(' + y + '-' + b + ')/' + m + '=' + x + '.'], 'line', {m:m,b:b,x:x,y:y});
+  }
+
+  function genQuadraticDiscriminantType(difficulty) {
+    var a=1,b=rand(3,9),c=rand(10,25), D=b*b-4*a*c;
+    var correct = D < 0 ? 'two complex solutions' : (D === 0 ? 'one real solution' : 'two real solutions');
+    return makeCase('equations', difficulty, 'Discriminant Type', 'Use the discriminant to classify solutions of x^2+' + b + 'x+' + c + '=0.', correct, uniqueWrong(correct,['one real solution','two real solutions','no complex solutions']), 'Discriminant D=b²-4ac determines solution type.', ['D=' + b + '²-4(' + c + ')=' + D + '.', 'Since D is ' + (D<0?'negative':'nonnegative') + ', the equation has ' + correct + '.'], 'parabola', {r1:-2,r2:2});
+  }
+
+  function genSyntheticRemainder(difficulty) {
+    var r=rand(-4,5), ans=2*r*r + 3*r - 1;
+    return makeCase('polyRat', difficulty, 'Synthetic Division Remainder', 'Find the remainder when 2x^2+3x-1 is divided by x-' + r + '.', fmt(ans), uniqueWrong(ans,[ans+r, r, 0]), 'By the Remainder Theorem, the remainder is P(r).', ['P(' + r + ')=2(' + r + ')²+3(' + r + ')-1=' + ans + '.'], 'parabola', {r1:r-1,r2:r+1});
+  }
+
+  function genPolynomialDegree(difficulty) {
+    var deg=choice([4,5,6]), coeff=choice([-2,3,5]);
+    return makeCase('polyRat', difficulty, 'Degree and Leading Coefficient', 'For f(x)=' + coeff + 'x^' + deg + '-7x^2+4, identify the degree and leading coefficient.', 'degree ' + deg + ', leading coefficient ' + coeff, uniqueWrong('degree ' + deg + ', leading coefficient ' + coeff,['degree 2, leading coefficient -7','degree ' + coeff + ', leading coefficient ' + deg,'degree ' + deg + ', leading coefficient 1']), 'The highest exponent gives degree; its coefficient is the leading coefficient.', ['Highest power is x^' + deg + '.', 'Its coefficient is ' + coeff + '.'], 'parabola', {r1:-2,r2:2});
+  }
+
+  function genRationalVerticalAsymptote(difficulty) {
+    var a=rand(-5,5), b=rand(2,7); if(a===b) b++;
+    var correct = 'x=' + b;
+    return makeCase('polyRat', difficulty, 'Vertical Asymptote', 'Find the vertical asymptote of R(x)=(x-' + a + ')/(x-' + b + ').', correct, uniqueWrong(correct,['x=' + a,'y=' + b,'none']), 'Vertical asymptotes come from uncanceled denominator zeros.', ['Set denominator equal to zero: x-' + b + '=0.', 'So x=' + b + '.'], 'rational', {excluded:b, zero:a});
+  }
+
+  function genPolynomialFactorTheorem(difficulty) {
+    var r=rand(-4,5);
+    var c=-(r*r*r+r);
+    return makeCase('polyRat', difficulty, 'Factor Theorem', 'Is x-' + r + ' a factor of P(x)=x^3+x ' + signNum(c) + '?', 'yes', uniqueWrong('yes',['no','only if x=0','cannot tell']), 'x-r is a factor exactly when P(r)=0.', ['P(' + r + ')=' + r + '^3+' + r + ' ' + signNum(c) + '=0.', 'Therefore x-' + r + ' is a factor.'], 'parabola', {r1:r,r2:r+1});
+  }
+
+  function genCondenseLogs(difficulty) {
+    return makeCase('expLog', difficulty, 'Condensing Logarithms', 'Condense 2log_b(x)-log_b(y).', 'log_b(x^2/y)', uniqueWrong('log_b(x^2/y)',['log_b(2x-y)','log_b(x^2y)','log_b(y/x^2)']), 'Coefficients become powers; subtraction becomes division.', ['2log_b(x)=log_b(x²).', 'Subtracting log_b(y) gives log_b(x²/y).'], 'exp', {base:2,pow:2});
+  }
+
+  function genExponentialDecay(difficulty) {
+    var P=choice([400,800,1200]), r=choice([0.1,0.2,0.25]), t=choice([2,3]);
+    var ans=Math.round(P*Math.pow(1-r,t));
+    return makeCase('expLog', difficulty, 'Exponential Decay Model', 'A quantity ' + P + ' decays by ' + (r*100) + '% each year. Estimate the amount after ' + t + ' years.', fmt(ans), uniqueWrong(ans,[Math.round(P*(1-r*t)), Math.round(P*Math.pow(1+r,t)), P-r*t]), 'Use A=P(1-r)^t for decay.', ['A=' + P + '(1-' + r + ')^' + t + '.', 'A≈' + ans + '.'], 'exp', {base:2,pow:t});
+  }
+
+  function genChangeOfBase(difficulty) {
+    var b=choice([2,3,5]), n=Math.pow(b,3);
+    return makeCase('expLog', difficulty, 'Change of Base', 'Which expression equals log_' + b + '(' + n + ')?', 'ln(' + n + ')/ln(' + b + ')', uniqueWrong('ln(' + n + ')/ln(' + b + ')',['ln(' + b + ')/ln(' + n + ')','ln(' + n + b + ')','ln(' + n + ')-ln(' + b + ')']), 'Use log_b(a)=ln(a)/ln(b).', ['Change of base gives ln(' + n + ')/ln(' + b + ').'], 'exp', {base:b,pow:3});
+  }
+
+  function genNaturalLogEquation(difficulty) {
+    var k=rand(1,4);
+    return makeCase('expLog', difficulty, 'Natural Log Equation', 'Solve ln(x)=' + k + '.', 'e^' + k, uniqueWrong('e^' + k,[String(k),'ln(' + k + ')','1/e^' + k]), 'ln and e are inverse operations.', ['ln(x)=' + k + ' means x=e^' + k + '.'], 'exp', {base:2,pow:k});
+  }
+
+  function genCoterminalAngle(difficulty) {
+    var deg=choice([30,45,60,120]);
+    return makeCase('trigFuncs', difficulty, 'Coterminal Angle', 'Find a positive coterminal angle with ' + deg + '° greater than 360°.', String(deg+360) + '°', uniqueWrong(String(deg+360) + '°',[String(360-deg)+'°',String(deg-360)+'°',String(deg+180)+'°']), 'Coterminal angles differ by multiples of 360°.', [deg + '°+360°=' + (deg+360) + '°.'], 'unitCircle', {val:String(deg)});
+  }
+
+  function genReferenceAngle(difficulty) {
+    return makeCase('trigFuncs', difficulty, 'Reference Angle', 'Find the reference angle for 150°.', '30°', uniqueWrong('30°',['60°','150°','210°']), 'In Quadrant II, reference angle is 180°-θ.', ['180°-150°=30°.'], 'unitCircle', {val:'30°'});
+  }
+
+  function genSecantReciprocal(difficulty) {
+    return makeCase('trigFuncs', difficulty, 'Reciprocal Trig Function', 'If cos(θ)=2/5, find sec(θ).', '5/2', uniqueWrong('5/2',['2/5','3/5','5/3']), 'Secant is the reciprocal of cosine.', ['sec(θ)=1/cos(θ)=1/(2/5)=5/2.'], 'unitCircle', {val:'2/5'});
+  }
+
+  function genCosineCoordinate(difficulty) {
+    return makeCase('trigFuncs', difficulty, 'Unit Circle Coordinate', 'On the unit circle, what coordinate equals cos(θ)?', 'x-coordinate', uniqueWrong('x-coordinate',['y-coordinate','radius','slope']), 'Cosine is horizontal position on the unit circle.', ['A unit circle point is (cosθ, sinθ).'], 'unitCircle', {val:'coord'});
+  }
+
+  function genCofunctionIdentity(difficulty) {
+    return makeCase('trigIds', difficulty, 'Cofunction Identity', 'Simplify sin(π/2 - x).', 'cos(x)', uniqueWrong('cos(x)',['sin(x)','-cos(x)','tan(x)']), 'Sine and cosine are cofunctions.', ['sin(π/2-x)=cos(x).'], 'unitCircle', {val:'identity'});
+  }
+
+  function genHalfAngleSetup(difficulty) {
+    return makeCase('trigIds', difficulty, 'Half-Angle Identity', 'Which identity can be used for sin²(x/2)?', '(1-cos(x))/2', uniqueWrong('(1-cos(x))/2',['(1+cos(x))/2','1-cos²(x)','2sin(x)cos(x)']), 'The sine half-angle square identity uses 1-cos(x).', ['sin²(x/2)=(1-cosx)/2.'], 'unitCircle', {val:'identity'});
+  }
+
+  function genVerifyIdentityStep(difficulty) {
+    return makeCase('trigIds', difficulty, 'Identity Rewriting Step', 'Rewrite tan(x)cos(x) using sine and cosine.', 'sin(x)', uniqueWrong('sin(x)',['cos(x)','tan(x)','sec(x)']), 'tan(x)=sin(x)/cos(x).', ['tan(x)cos(x)=(sinx/cosx)cosx=sinx.'], 'unitCircle', {val:'identity'});
+  }
+
+  function genTanEquationInterval(difficulty) {
+    return makeCase('trigIds', difficulty, 'Tangent Equation', 'Solve tan(x)=1 on [0,2π).', 'π/4, 5π/4', uniqueWrong('π/4, 5π/4',['π/4 only','3π/4, 7π/4','π/6, 7π/6']), 'Tangent is positive in Quadrants I and III.', ['Reference angle is π/4.', 'Solutions are π/4 and π+π/4=5π/4.'], 'unitCircle', {val:'1'});
+  }
+
+  function genBearingProblem(difficulty) {
+    return makeCase('applications', difficulty, 'Angle of Elevation', 'A ladder makes a 60° angle with the ground and reaches height 10. Which equation finds ladder length L?', 'sin60°=10/L', uniqueWrong('sin60°=10/L',['cos60°=10/L','tan60°=10/L','sin60°=L/10']), 'Height is opposite; ladder is hypotenuse.', ['Use sine: opposite/hypotenuse.', 'sin60°=10/L.'], 'triangleLaw', {a:10,b:0,c2:0});
+  }
+
+  function genVectorMagnitude(difficulty) {
+    var a=rand(3,8), b=rand(4,9);
+    var ans='√' + (a*a+b*b);
+    return makeCase('applications', difficulty, 'Vector Magnitude', 'Find the magnitude of vector <' + a + ', ' + b + '>.', ans, uniqueWrong(ans,[String(a+b),String(a*b),'√' + Math.abs(a*a-b*b)]), 'Magnitude is √(a²+b²).', ['||v||=√(' + a + '²+' + b + '²)=√' + (a*a+b*b) + '.'], 'triangleLaw', {a:a,b:b,c2:a*a+b*b});
+  }
+
+  function genPolarToRectangular(difficulty) {
+    return makeCase('applications', difficulty, 'Polar to Rectangular', 'Convert polar point (r,θ)=(4,π/3) to rectangular coordinates.', '(2, 2√3)', uniqueWrong('(2, 2√3)',['(2√3, 2)','(4, π/3)','(-2, 2√3)']), 'Use x=r cosθ and y=r sinθ.', ['x=4cosπ/3=2.', 'y=4sinπ/3=2√3.'], 'unitCircle', {val:'π/3'});
+  }
+
+  function genTriangleAreaSAS(difficulty) {
+    var a=rand(4,9), b=rand(4,9), ans=a*b/2;
+    return makeCase('applications', difficulty, 'Area with Included Angle', 'Find area of triangle with sides ' + a + ', ' + b + ' and included angle 90°.', fmt(ans), uniqueWrong(ans,[a*b,a+b,Math.abs(a-b)]), 'Use area=(1/2)ab sinC.', ['Area=1/2(' + a + ')(' + b + ')sin90°.', 'sin90°=1.', 'Area=' + ans + '.'], 'triangleLaw', {a:a,b:b,c2:0});
+  }
+
+  function genCramersRule(difficulty) {
+    return makeCase('systems', difficulty, 'Cramer’s Rule', 'For a 2x2 system, what condition is required to use Cramer’s Rule for a unique solution?', 'determinant ≠ 0', uniqueWrong('determinant ≠ 0',['determinant = 0','matrix has no rows','both equations equal 0']), 'A unique solution requires a nonzero determinant.', ['If determinant is 0, the system is not uniquely solvable by Cramer’s Rule.'], 'system', {x:0,y:0,a:1,b:2,c:3,d:4,e:0,f:0});
+  }
+
+  function genMatrixAddition(difficulty) {
+    return makeCase('systems', difficulty, 'Matrix Addition', 'Add [[1,2],[3,4]] + [[5,6],[7,8]].', '[[6,8],[10,12]]', uniqueWrong('[[6,8],[10,12]]',['[[5,12],[21,32]]','[[4,4],[4,4]]','[[6,6],[6,6]]']), 'Add corresponding entries.', ['1+5=6, 2+6=8, 3+7=10, 4+8=12.'], 'system', {x:0,y:0,a:1,b:2,c:3,d:4,e:0,f:0});
+  }
+
+  function genDependentSystem(difficulty) {
+    return makeCase('systems', difficulty, 'Dependent System', 'How many solutions does the system x+2y=3 and 2x+4y=6 have?', 'infinitely many', uniqueWrong('infinitely many',['none','one','two']), 'The second equation is exactly twice the first.', ['2(x+2y=3) gives 2x+4y=6.', 'They are the same line, so infinitely many solutions.'], 'system', {x:0,y:0,a:1,b:2,c:2,d:4,e:3,f:6});
+  }
+
+  function genMatrixScalarMultiply(difficulty) {
+    var k=rand(2,5);
+    return makeCase('systems', difficulty, 'Scalar Multiplication', 'Compute ' + k + '[[1,-2],[3,0]].', '[['+k+', '+(-2*k)+'], ['+(3*k)+', 0]]', uniqueWrong('[['+k+', '+(-2*k)+'], ['+(3*k)+', 0]]',['[[1,-2],[3,0]]','[['+(k+1)+', '+(-2)+'], [3, '+k+']]','[['+k+', '+(2*k)+'], ['+(3*k)+', 0]]']), 'Multiply every entry by the scalar.', ['Each matrix entry is multiplied by ' + k + '.'], 'system', {x:0,y:0,a:1,b:2,c:3,d:4,e:0,f:0});
+  }
+
+  function genMidpointFormula(difficulty) {
+    var x1=rand(-6,0), y1=rand(-6,0), x2=x1+8, y2=y1+4;
+    var mx=(x1+x2)/2, my=(y1+y2)/2;
+    var ans='(' + mx + ', ' + my + ')';
+    return makeCase('analytic', difficulty, 'Midpoint Formula', 'Find the midpoint of (' + x1 + ', ' + y1 + ') and (' + x2 + ', ' + y2 + ').', ans, uniqueWrong(ans,['(' + (x2-x1) + ', ' + (y2-y1) + ')','(' + (x1+x2) + ', ' + (y1+y2) + ')','(0, 0)']), 'Average the x-values and average the y-values.', ['Midpoint=((x₁+x₂)/2,(y₁+y₂)/2).', 'x-coordinate: (' + x1 + '+' + x2 + ')/2=' + mx + '.', 'y-coordinate: (' + y1 + '+' + y2 + ')/2=' + my + '.', 'So midpoint=' + ans + '.'], 'line', {m:(y2-y1)/(x2-x1),b:y1-((y2-y1)/(x2-x1))*x1,x:x2,y:y2});
+  }
+
+  function genHyperbolaIdentify(difficulty) {
+    return makeCase('analytic', difficulty, 'Hyperbola Identification', 'Identify the conic: x^2/9 - y^2/4 = 1.', 'hyperbola', uniqueWrong('hyperbola',['ellipse','circle','parabola']), 'A hyperbola has squared terms being subtracted.', ['The x² and y² terms have opposite signs.', 'So the conic is a hyperbola.'], 'circle', {h:0,k:0,r:3});
+  }
+
+  function genEllipseCenter(difficulty) {
+    var h=rand(-4,4), k=rand(-4,4);
+    var ans='(' + h + ', ' + k + ')';
+    return makeCase('analytic', difficulty, 'Ellipse Center', 'Find the center of (x-' + h + ')^2/9 + (y-' + k + ')^2/4 = 1.', ans, uniqueWrong(ans,['(' + (-h) + ', ' + (-k) + ')','(0, 0)','(' + h + ', ' + (-k) + ')']), 'The center is (h,k) from (x-h)² and (y-k)².', ['Read h=' + h + ', k=' + k + '.', 'Center=' + ans + '.'], 'circle', {h:h,k:k,r:3});
+  }
+
+  function genParabolaFocusDirection(difficulty) {
+    return makeCase('analytic', difficulty, 'Parabola Direction', 'Which direction does y=-(x-2)^2+5 open?', 'down', uniqueWrong('down',['up','left','right']), 'For y=a(x-h)²+k, negative a opens downward.', ['a=-1, so the parabola opens down.'], 'parabola', {r1:1,r2:3});
+  }
+
+  function genPermutationProblem(difficulty) {
+    return makeCase('seqComb', difficulty, 'Permutations', 'How many ways can 4 students line up from a group of 7?', '840', uniqueWrong('840',['35','210','5040']), 'Order matters, so use P(7,4).', ['P(7,4)=7·6·5·4=840.'], 'sequence', {a1:1,d:2,n:7});
+  }
+
+  function genGeometricSeriesSum(difficulty) {
+    var a=3,r=2,n=5,ans=a*(Math.pow(r,n)-1)/(r-1);
+    return makeCase('seqComb', difficulty, 'Finite Geometric Series', 'Find the sum 3+6+12+24+48.', String(ans), uniqueWrong(ans,['48','96','45']), 'Use the finite geometric series formula or add directly.', ['This is geometric with a=3, r=2, n=5.', 'Sum=3(2⁵-1)/(2-1)=93.'], 'sequence', {a1:a,d:r,n:n});
+  }
+
+  function genRecursiveToExplicit(difficulty) {
+    var a1=rand(2,7), d=rand(2,6);
+    return makeCase('seqComb', difficulty, 'Recursive to Explicit', 'A sequence has a₁=' + a1 + ' and aₙ=aₙ₋₁+' + d + '. Which explicit formula matches it?', 'aₙ=' + a1 + '+' + d + '(n-1)', uniqueWrong('aₙ=' + a1 + '+' + d + '(n-1)',['aₙ=' + a1 + 'n+' + d,'aₙ=' + d + '+' + a1 + '(n-1)','aₙ=' + a1 + '·' + d + '^(n-1)']), 'Constant addition means arithmetic sequence.', ['Arithmetic explicit form is aₙ=a₁+d(n-1).'], 'sequence', {a1:a1,d:d,n:6});
+  }
+
+  function genPascalCoefficient(difficulty) {
+    return makeCase('seqComb', difficulty, 'Pascal Triangle Coefficient', 'What is C(6,2)?', '15', uniqueWrong('15',['12','30','20']), 'C(n,r)=n!/(r!(n-r)!).', ['C(6,2)=6·5/2=15.'], 'sequence', {a1:1,d:1,n:6});
+  }
+
+  function renderCase() {
+    var c = state.currentCase, ch = chapters[0];
+    for (var i=0; i<chapters.length; i++) if (chapters[i].id === c.topicId) ch = chapters[i];
+    $('topicPill').textContent = ch.icon + ' ' + ch.title;
+    $('difficultyPill').textContent = c.difficulty;
+    $('caseTypePill').textContent = state.currentMode === 'challenge' ? 'Hard Mode' : 'Case';
+    $('caseTitle').textContent = c.title;
+    $('promptText').textContent = c.prompt;
+    var html = '';
+    for (var j=0; j<c.answers.length; j++) html += '<button class="answer" onclick="chooseAnswer(' + j + ')">' + c.answers[j] + '</button>';
+    $('answerGrid').innerHTML = html;
+    $('feedback').className = 'feedback';
+    $('hintBox').className = 'hint-box';
+    $('solutionBox').className = 'solution';
+    $('hintBox').innerHTML = '<b>Hint:</b> ' + c.hint;
+    $('solutionBox').innerHTML = '<b>Step-by-Step Solution</b>' + buildDetailedSolution(c) + getCoachNote(c.topicId);
+    if ($('solutionBtn')) $('solutionBtn').disabled = true;
+    $('diagramTitle').textContent = ch.title;
+    state.marks = [];
+    drawDiagram();
+    updateStats();
+  }
+
+  function buildDetailedSolution(c) {
+    var method = getMethodName(c.topicId);
+    var rule = getRuleExplanation(c.topicId, c.title);
+    var html = '';
+    html += '<p><b>Big idea:</b> ' + getBigIdea(c.topicId) + '</p>';
+    html += '<p><b>When to use this:</b> ' + method + '</p>';
+    html += '<p><b>Rule / theorem used:</b> ' + rule + '</p>';
+    html += '<p><b>Full solve:</b></p><ol>';
+    html += '<li><b>Read the question carefully.</b> The problem is asking for <b>' + c.correct + '</b> as the final result, but we should get there by identifying the structure first, not by guessing from the choices.</li>';
+    for (var i=0; i<c.steps.length; i++) html += '<li>' + c.steps[i] + '</li>';
+    html += '<li><b>Check the answer.</b> Make sure the result fits the original problem, including restrictions like domain, interval, quadrant, denominator not equal to zero, or whether order matters.</li>';
+    html += '<li><b>Final answer:</b> ' + c.correct + '</li></ol>';
+    html += '<p><b>Why the other answers are tempting:</b> Wrong choices usually come from a sign error, using the wrong formula, forgetting a restriction, mixing up x/y, or skipping the check step.</p>';
+    return html;
+  }
+
+  function getBigIdea(topicId) {
+    var ideas = {
+      graphs:'Functions connect inputs to outputs. Most mistakes happen when people forget whether they are evaluating, graphing, transforming, or interpreting the function.',
+      equations:'Solving means finding every value that makes the original statement true. The safest strategy is to isolate, split cases when needed, and check.',
+      polyRat:'Polynomial and rational problems are mostly about structure: factors, zeros, degree, denominator restrictions, and graph behavior.',
+      expLog:'Exponential and logarithmic forms are inverse languages. If one form feels stuck, translate it into the other form.',
+      trigFuncs:'Trig connects angles to ratios, coordinates, and repeating graphs. Decide first whether the problem is triangle-based, unit-circle-based, or graph-based.',
+      trigIds:'Trig identities are replacement rules. You use them to rewrite expressions into simpler or solvable forms.',
+      applications:'Application problems are about choosing the right model: right-triangle trig, Law of Sines, Law of Cosines, area, or vectors.',
+      systems:'A system solution has to satisfy every equation at the same time. Matrix tools are just organized ways of doing elimination.',
+      analytic:'Analytic geometry turns shapes into equations. The equation form tells you the shape and its important features.',
+      seqComb:'Sequences and counting problems are about recognizing the pattern: adding, multiplying, arranging, selecting, or expanding.'
+    };
+    return ideas[topicId] || 'Identify the structure first, then choose the matching rule.';
+  }
+
+  function getRuleExplanation(topicId, title) {
+    title = title || '';
+    if (title.indexOf('Slope') >= 0) return 'Slope formula: m=(y₂-y₁)/(x₂-x₁). Use it when two points define a line.';
+    if (title.indexOf('Average Rate') >= 0) return 'Average rate of change: [f(b)-f(a)]/(b-a). Use it when the input changes over an interval.';
+    if (title.indexOf('Inverse') >= 0) return 'Inverse functions undo each other. To find an inverse, switch x and y, then solve for y.';
+    if (title.indexOf('Quadratic Formula') >= 0) return 'Quadratic formula: x=(-b±√(b²-4ac))/(2a). Use it when factoring is not clean.';
+    if (title.indexOf('Discriminant') >= 0) return 'Discriminant: b²-4ac. Positive means two real solutions, zero means one real solution, negative means complex solutions.';
+    if (title.indexOf('Radical') >= 0) return 'Radical equations are solved by isolating the square root, squaring both sides, then checking for extraneous solutions.';
+    if (title.indexOf('Absolute') >= 0) return 'Absolute value means distance. Equations split into two cases; inequalities become interval or outside-region statements.';
+    if (title.indexOf('Remainder') >= 0) return 'Remainder Theorem: dividing P(x) by x-r leaves remainder P(r).';
+    if (title.indexOf('Asymptote') >= 0 || title.indexOf('Holes') >= 0) return 'Rational function rule: canceled denominator factors create holes; uncanceled denominator zeros create vertical asymptotes.';
+    if (title.indexOf('Log') >= 0) return 'Logarithm rule: log_b(A)=C means b^C=A. Also check that log inputs are positive.';
+    if (title.indexOf('Exponential') >= 0) return 'Exponential equation strategy: rewrite with the same base or use logarithms. For growth/decay use A=P(1±r)^t.';
+    if (title.indexOf('Unit Circle') >= 0 || title.indexOf('Exact') >= 0) return 'Unit circle rule: cosθ is x-coordinate and sinθ is y-coordinate; signs depend on quadrant.';
+    if (title.indexOf('Trig Equation') >= 0 || title.indexOf('Tangent Equation') >= 0) return 'Trig equation method: solve for the trig function, find the reference angle, then list all solutions in the required interval.';
+    if (title.indexOf('Identity') >= 0) return 'Identity method: replace one expression with an equivalent one, usually using Pythagorean, reciprocal, quotient, cofunction, or angle formulas.';
+    if (title.indexOf('Law of Cosines') >= 0) return 'Law of Cosines: c²=a²+b²-2ab cos(C). Use it for SAS or SSS triangles.';
+    if (title.indexOf('Law of Sines') >= 0) return 'Law of Sines: a/sinA=b/sinB=c/sinC. Use it when you have opposite angle-side pairs.';
+    if (title.indexOf('Vector') >= 0) return 'Vector rules: magnitude uses √(x²+y²), components use <r cosθ, r sinθ>, and dot product multiplies matching components then adds.';
+    if (title.indexOf('Matrix') >= 0 || title.indexOf('Determinant') >= 0) return 'Matrix rule: operations happen entry-by-entry unless multiplying; a 2×2 determinant is ad-bc.';
+    if (title.indexOf('System') >= 0 || title.indexOf('Elimination') >= 0) return 'System method: use substitution or elimination to find values that satisfy every equation.';
+    if (title.indexOf('Circle') >= 0) return 'Circle standard form: (x-h)²+(y-k)²=r², where center is (h,k) and radius is r.';
+    if (title.indexOf('Midpoint') >= 0) return 'Midpoint formula: average the x-values and average the y-values.';
+    if (title.indexOf('Distance') >= 0) return 'Distance formula comes from the Pythagorean theorem: d=√((x₂-x₁)²+(y₂-y₁)²).';
+    if (title.indexOf('Combination') >= 0) return 'Combination rule: use C(n,r) when order does not matter.';
+    if (title.indexOf('Permutation') >= 0) return 'Permutation rule: use P(n,r) when order matters.';
+    if (title.indexOf('Series') >= 0) return 'Series rule: arithmetic sums use n(a₁+aₙ)/2; geometric sums use a(1-rⁿ)/(1-r) or equivalent.';
+    return 'Identify the expression type, write the matching formula, substitute carefully, simplify one step at a time, and check the original problem.';
+  }
+
+  function getMethodName(topicId) {
+    var methods = {
+      graphs:'Use function notation, graph transformations, domain/range reasoning, or rate of change when the question describes a relationship between x and y.',
+      equations:'Use inverse operations, factoring, the quadratic formula, or inequality rules when the goal is to solve for unknown values.',
+      polyRat:'Use factor/zero/asymptote rules for polynomial and rational expressions, especially before and after simplification.',
+      expLog:'Use exponential-log inverse relationships, log rules, and domain checks when variables appear in exponents or inside logarithms.',
+      trigFuncs:'Use right-triangle ratios, unit-circle values, radian-degree conversion, or trig graph features depending on what the prompt asks.',
+      trigIds:'Use identities when an expression can be rewritten; use interval checking when solving trig equations.',
+      applications:'Use Law of Sines, Law of Cosines, vector formulas, or area formulas when trig is applied to triangles and measurements.',
+      systems:'Use substitution, elimination, determinants, or matrix operations when multiple equations or matrix notation appear.',
+      analytic:'Use coordinate-geometry and conic standard forms to identify shapes, centers, vertices, distances, and equations.',
+      seqComb:'Use sequence formulas, series formulas, permutations, combinations, and binomial coefficients for patterns and counting.'
+    };
+    return methods[topicId] || 'Identify the structure, choose the matching rule, substitute carefully, and check the result.';
+  }
+
+  function getCoachNote(topicId) {
+    if (!state.equipped || state.equipped.boost !== 'boost-solution-coach') return '';
+    var notes = {
+      graphs:'<p><b>Coach note:</b> Use this when a problem asks you to interpret a formula, table, graph, or transformation. Always identify input, output, and parent function first.</p>',
+      equations:'<p><b>Coach note:</b> Use equation-solving rules when the goal is to find values that make a statement true. Check for extraneous answers with radicals, logs, and rational expressions.</p>',
+      polyRat:'<p><b>Coach note:</b> For rational functions, domain restrictions come from the original denominator before simplifying.</p>',
+      expLog:'<p><b>Coach note:</b> Logs and exponentials undo each other. Convert between forms when solving.</p>',
+      trigFuncs:'<p><b>Coach note:</b> For trig values, identify triangle ratio, quadrant, or unit-circle coordinate before calculating.</p>',
+      trigIds:'<p><b>Coach note:</b> Use identities to rewrite expressions; solve equations only after isolating the trig function.</p>',
+      applications:'<p><b>Coach note:</b> Choose Law of Sines for opposite pairs and Law of Cosines for included angles or three sides.</p>',
+      systems:'<p><b>Coach note:</b> A system answer must satisfy every equation, not just one.</p>',
+      analytic:'<p><b>Coach note:</b> Match the equation form to the conic form before solving.</p>',
+      seqComb:'<p><b>Coach note:</b> Decide whether the pattern adds, multiplies, counts arrangements, or counts selections.</p>'
+    };
+    return notes[topicId] || '';
+  }
+
+  window.chooseAnswer = function(i) {
+    if (state.answerLocked) return;
+    ensureProgressFields();
+    state.answerLocked = true;
+
+    var c = state.currentCase;
+    var buttons = document.querySelectorAll('.answer');
+    buttons[c.correctIndex].classList.add('correct');
+    if (i !== c.correctIndex) buttons[i].classList.add('wrong');
+
+    if (!state.topicStats[c.topicId]) state.topicStats[c.topicId] = {correct:0, incorrect:0, total:0};
+    state.topicStats[c.topicId].total += 1;
+    state.cases += 1;
+
+    if (i === c.correctIndex) {
+      var pts = c.difficulty === 'Challenge' ? 5 : 3;
+      var gemGain = c.difficulty === 'Challenge' ? 3 : 2;
+      if (state.equipped && state.equipped.boost === 'boost-double-gems') gemGain += 1;
+      if (state.equipped && state.equipped.boost === 'boost-score-plus') pts += 1;
+
+      state.score += pts;
+      state.gems += gemGain;
+      state.streak += 1;
+      state.bestStreak = Math.max(state.bestStreak, state.streak);
+      state.totalCorrect += 1;
+      state.topicStats[c.topicId].correct += 1;
+      if (state.currentMode === 'challenge') state.challengeWins += 1;
+      addHistoryEntry(c, true, pts, gemGain);
+      $('feedback').innerHTML = '✅ Correct. Case closed for +' + pts + ' points and +' + gemGain + ' gems. The full solution is now unlocked.';
+      burstConfetti();
+    } else {
+      var shielded = state.equipped && state.equipped.boost === 'boost-streak-shield' && state.streak >= 5;
+      if (!shielded) state.streak = 0;
+      state.totalIncorrect += 1;
+      state.topicStats[c.topicId].incorrect += 1;
+      addHistoryEntry(c, false, 0, 0);
+      $('feedback').innerHTML = '❌ Not quite. Correct answer: <b>' + c.correct + '</b>. The full solution is now unlocked so you can review the method.' + (shielded ? ' Streak Shield protected your streak this time.' : '');
+    }
+
+    $('feedback').className = 'feedback show';
+    if ($('solutionBtn')) $('solutionBtn').disabled = false;
+    updateStats();
+    save();
+  };
+
+  function addHistoryEntry(c, correct, pts, gems) {
+    ensureProgressFields();
+    var ch = getChapterById(c.topicId);
+    state.history.unshift({
+      time: new Date().toLocaleString(),
+      topicId: c.topicId,
+      topic: ch ? ch.title : c.topicId,
+      title: c.title,
+      result: correct ? 'Correct' : 'Incorrect',
+      correct: !!correct,
+      points: pts || 0,
+      gems: gems || 0,
+      mode: state.currentMode || 'mixed'
+    });
+    if (state.history.length > 30) state.history = state.history.slice(0,30);
+  }
+
+  function getChapterById(id) {
+    for (var i=0; i<chapters.length; i++) if (chapters[i].id === id) return chapters[i];
+    return null;
+  }
+
+  window.showHint = function() {
+    $('hintBox').classList.add('show');
+    state.hints += 1;
+    if (!(state.equipped && state.equipped.boost === 'boost-hint-saver')) state.streak = Math.max(0, state.streak);
+    updateStats();
+    save();
+  };
+  window.showSolution = function() {
+    if (!state.answerLocked) {
+      $('feedback').innerHTML = 'Answer the question first, then the full solution unlocks.';
+      $('feedback').className = 'feedback show';
+      return;
+    }
+    $('solutionBox').classList.add('show');
+  };
+
+  window.renderShop = function() { renderShop(); };
+
+  function renderShop() {
+    var sortEl = $('shopSort');
+    var sort = sortEl ? sortEl.value : 'category';
+    var items = shopItems.slice();
+    var categoryOrder = {Theme:1, Badge:2, Effect:3, Tool:4, Boost:5};
+
+    if (sort === 'priceLow') {
+      items.sort(function(a,b){ return a.price - b.price || a.name.localeCompare(b.name); });
+    } else if (sort === 'priceHigh') {
+      items.sort(function(a,b){ return b.price - a.price || a.name.localeCompare(b.name); });
+    } else {
+      items.sort(function(a,b){
+        var ca = categoryOrder[a.category] || 99;
+        var cb = categoryOrder[b.category] || 99;
+        if (ca !== cb) return ca - cb;
+        return a.price - b.price || a.name.localeCompare(b.name);
+      });
+    }
+
+    var html = '';
+    var lastCategory = '';
+    for (var i=0; i<items.length; i++) {
+      var item = items[i];
+      var owned = state.owned.indexOf(item.id) !== -1;
+      var equipped = isEquipped(item);
+      if (sort === 'category' && item.category !== lastCategory) {
+        html += '<div class="card" style="grid-column:1/-1; min-height:auto;"><h3>' + item.category + '</h3><p>' + getCategoryDescription(item.category) + '</p></div>';
+        lastCategory = item.category;
+      }
+      html += '<div class="card shop-card"><span class="pill">' + item.category + '</span><h3>' + item.name + '</h3><p>' + item.desc + '</p><p><b>' + item.price + '</b> gems</p>';
+      if (!owned) {
+        html += '<button class="btn" onclick="buyItem(\'' + item.id + '\')">Buy</button>';
+      } else {
+        html += '<div class="btn-row">';
+        html += '<button class="btn ' + (equipped ? 'good' : 'secondary') + '" onclick="equipItem(\'' + item.id + '\')">' + (equipped ? 'Equipped' : 'Equip') + '</button>';
+        if (equipped) html += '<button class="btn secondary" onclick="unequipItem(\'' + item.category + '\')">Unequip</button>';
+        html += '</div>';
+      }
+      html += '</div>';
+    }
+    $('shopGrid').innerHTML = html;
+  }
+
+  function getCategoryDescription(category) {
+    if (category === 'Theme') return 'Changes the overall app background and study vibe.';
+    if (category === 'Badge') return 'Adds a profile title next to your rank.';
+    if (category === 'Effect') return 'Changes feedback, hover, or celebration visuals.';
+    if (category === 'Tool') return 'Changes diagram and scratch-board tools.';
+    if (category === 'Boost') return 'Changes scoring, gem gain, hints, or streak behavior.';
+    return 'Unlockable algebra practice item.';
+  }
+
+  window.buyItem = function(id) {
+    for (var i=0; i<shopItems.length; i++) {
+      var item = shopItems[i];
+      if (item.id === id) {
+        if (state.owned.indexOf(id) !== -1) return;
+        if (state.gems < item.price) {
+          alert('Not enough gems yet. Solve more cases or claim rewards.');
+          return;
+        }
+        state.gems -= item.price;
+        state.owned.push(id);
+        equipItem(id);
+        renderShop();
+        updateStats();
+        save();
+        return;
+      }
+    }
+  };
+
+  window.equipItem = function(id) { equipItem(id); };
+  window.unequipItem = function(category) { unequipItem(category); };
+
+  function equipItem(id) {
+    var item = null;
+    for (var i=0; i<shopItems.length; i++) if (shopItems[i].id === id) item = shopItems[i];
+    if (!item || state.owned.indexOf(id) === -1) return;
+    ensureEquippedSlots();
+
+    if (item.category === 'Theme') state.equipped.theme = item.effect;
+    if (item.category === 'Badge') state.equipped.badge = item.effect;
+    if (item.category === 'Effect') state.equipped.effect = item.effect;
+    if (item.category === 'Tool') state.equipped.tool = item.effect;
+    if (item.category === 'Boost') state.equipped.boost = item.effect;
+
+    applyEquippedEffects();
+    renderShop();
+    updateStats();
+    save();
+  }
+
+  function unequipItem(category) {
+    ensureEquippedSlots();
+    if (category === 'Theme') state.equipped.theme = '';
+    if (category === 'Badge') state.equipped.badge = '';
+    if (category === 'Effect') state.equipped.effect = '';
+    if (category === 'Tool') state.equipped.tool = '';
+    if (category === 'Boost') state.equipped.boost = '';
+    applyEquippedEffects();
+    renderShop();
+    updateStats();
+    save();
+  }
+
+  function ensureEquippedSlots() {
+    if (!state.equipped) state.equipped = {theme:'', badge:'', effect:'', tool:'', boost:''};
+    if (typeof state.equipped.theme === 'undefined') state.equipped.theme = '';
+    if (typeof state.equipped.badge === 'undefined') state.equipped.badge = '';
+    if (typeof state.equipped.effect === 'undefined') state.equipped.effect = '';
+    if (typeof state.equipped.tool === 'undefined') state.equipped.tool = '';
+    if (typeof state.equipped.boost === 'undefined') state.equipped.boost = '';
+  }
+
+  function isEquipped(item) {
+    ensureEquippedSlots();
+    if (item.category === 'Theme') return state.equipped.theme === item.effect;
+    if (item.category === 'Badge') return state.equipped.badge === item.effect;
+    if (item.category === 'Effect') return state.equipped.effect === item.effect;
+    if (item.category === 'Tool') return state.equipped.tool === item.effect;
+    if (item.category === 'Boost') return state.equipped.boost === item.effect;
+    return false;
+  }
+
+  function applyEquippedEffects() {
+    ensureEquippedSlots();
+    document.body.classList.remove('theme-pastel','theme-mint','theme-lavender','theme-cream','theme-sky','theme-cherry','theme-graphite','effect-answer-glow','effect-focus','effect-soft-confetti');
+    if (state.equipped.theme) document.body.classList.add(state.equipped.theme);
+    if (state.equipped.effect === 'effect-answer-glow') document.body.classList.add('effect-answer-glow');
+    if (state.equipped.effect === 'effect-focus') document.body.classList.add('effect-focus');
+    if (state.equipped.effect === 'effect-soft-confetti') document.body.classList.add('effect-soft-confetti');
+  }
+
+  window.renderRewards = function() { renderRewards(); };
+
+  function renderRewards() {
+    var html = '';
+    for (var i=0; i<rewards.length; i++) {
+      var r = rewards[i];
+      var ready = r.need(state);
+      var claimed = state.claimed.indexOf(r.id) !== -1;
+      html += '<div class="card reward-card"><h3>' + r.title + '</h3><p>' + r.desc + '</p><p>Reward: <b>' + r.gems + '</b> gems</p><button class="btn ' + (claimed ? 'secondary' : ready ? 'good' : 'secondary') + '" ' + ((!ready || claimed) ? 'disabled' : '') + ' onclick="claimReward(\'' + r.id + '\')">' + (claimed ? 'Claimed' : (ready ? 'Claim' : 'Locked')) + '</button></div>';
+    }
+    $('rewardGrid').innerHTML = html;
+  }
+
+  window.claimReward = function(id) {
+    for (var i=0; i<rewards.length; i++) {
+      var r = rewards[i];
+      if (r.id === id && r.need(state) && state.claimed.indexOf(id) === -1) {
+        state.claimed.push(id);
+        state.gems += r.gems;
+      }
+    }
+    renderRewards(); updateStats(); save();
+  };
+
+  function renderProfile() {
+    ensureProgressFields();
+    var attempts = state.totalCorrect + state.totalIncorrect;
+    var accuracy = attempts ? Math.round(100 * state.totalCorrect / attempts) : 0;
+
+    $('rankText').textContent = getRank();
+    $('profileName').textContent = state.player;
+    if ($('profileCorrect')) $('profileCorrect').textContent = state.totalCorrect;
+    if ($('profileAttempts')) $('profileAttempts').textContent = attempts;
+    if ($('profileAccuracy')) $('profileAccuracy').textContent = accuracy + '%';
+    $('ownedCount').textContent = state.owned.length;
+    $('claimedCount').textContent = state.claimed.length;
+    if ($('profileBestStreak')) $('profileBestStreak').textContent = state.bestStreak;
+    $('favoriteMode').textContent = getFavoriteMode();
+
+    var badgeName = getEquippedBadgeName();
+    if (badgeName && $('rankText')) $('rankText').textContent = getRank() + ' · ' + badgeName;
+
+    renderEquippedSummary();
+    renderTopicStatsGrid();
+    renderHistoryGrid();
+  }
+
+  function getFavoriteMode() {
+    var conceptCount = 0, mixedCount = 0, challengeCount = state.challengeWins || 0;
+    if (state.history) {
+      for (var i=0; i<state.history.length; i++) {
+        if (state.history[i].mode === 'concept') conceptCount++;
+        if (state.history[i].mode === 'mixed') mixedCount++;
+      }
+    }
+    if (challengeCount >= conceptCount && challengeCount >= mixedCount && challengeCount > 0) return 'Challenge';
+    if (conceptCount >= mixedCount && conceptCount > 0) return 'Concept';
+    return 'Mixed';
+  }
+
+  function renderEquippedSummary() {
+    if (!$('equippedSummary')) return;
+    ensureEquippedSlots();
+    var rows = [
+      ['Theme', getEquippedItemName('Theme') || 'None'],
+      ['Badge', getEquippedItemName('Badge') || 'None'],
+      ['Effect', getEquippedItemName('Effect') || 'None'],
+      ['Tool', getEquippedItemName('Tool') || 'None'],
+      ['Boost', getEquippedItemName('Boost') || 'None']
+    ];
+    var html = '';
+    for (var i=0; i<rows.length; i++) html += '<div class="history-row"><b>' + rows[i][0] + '</b><span>' + rows[i][1] + '</span><span></span><span></span></div>';
+    $('equippedSummary').innerHTML = html;
+  }
+
+  function getEquippedItemName(category) {
+    ensureEquippedSlots();
+    var effect = '';
+    if (category === 'Theme') effect = state.equipped.theme;
+    if (category === 'Badge') effect = state.equipped.badge;
+    if (category === 'Effect') effect = state.equipped.effect;
+    if (category === 'Tool') effect = state.equipped.tool;
+    if (category === 'Boost') effect = state.equipped.boost;
+    if (!effect) return '';
+    for (var i=0; i<shopItems.length; i++) if (shopItems[i].effect === effect) return shopItems[i].name;
+    return '';
+  }
+
+  function renderTopicStatsGrid() {
+    if (!$('topicStatsGrid')) return;
+    var html = '<div class="topic-row"><b>Topic</b><b>Correct</b><b>Wrong</b><b>Total</b><b>Status</b></div>';
+    for (var i=0; i<chapters.length; i++) {
+      var ch = chapters[i];
+      var st = state.topicStats[ch.id] || {correct:0, incorrect:0, total:0};
+      var acc = st.total ? Math.round(100 * st.correct / st.total) : 0;
+      var status = getMasteryStatus(st.correct, st.total, acc);
+      html += '<div class="topic-row"><span>' + ch.icon + ' ' + ch.title + '</span><span>' + st.correct + '</span><span>' + st.incorrect + '</span><span>' + st.total + '</span><b>' + status + '</b></div>';
+    }
+    $('topicStatsGrid').innerHTML = html;
+  }
+
+  function getMasteryStatus(correct,total,acc) {
+    if (!total) return 'Not started';
+    if (total >= 8 && acc >= 85) return 'Mastery';
+    if (total >= 5 && acc >= 70) return 'Improving';
+    return 'Needs review';
+  }
+
+  function renderHistoryGrid() {
+    if (!$('historyGrid')) return;
+    var html = '<div class="history-row"><b>Result</b><b>Topic</b><b>Points</b><b>When</b></div>';
+    if (!state.history || !state.history.length) {
+      html += '<div class="history-row"><span>No attempts yet.</span><span></span><span></span><span></span></div>';
+    } else {
+      for (var i=0; i<Math.min(state.history.length, 12); i++) {
+        var h = state.history[i];
+        html += '<div class="history-row"><b>' + (h.correct ? '✅ Correct' : '❌ Incorrect') + '</b><span>' + h.topic + '</span><span>' + h.points + ' pts / ' + h.gems + ' gems</span><span>' + h.time + '</span></div>';
+      }
+    }
+    $('historyGrid').innerHTML = html;
+  }
+
+  function getEquippedBadgeName() {
+    ensureEquippedSlots();
+    if (!state.equipped || !state.equipped.badge) return '';
+    for (var i=0; i<shopItems.length; i++) {
+      if (shopItems[i].effect === state.equipped.badge) return shopItems[i].name;
+    }
+    return '';
+  }
+
+  function getRank() {
+    if (state.score >= 250) return 'Trig Overlord';
+    if (state.score >= 150) return 'Polynomial Menace';
+    if (state.score >= 80) return 'Function Detective';
+    if (state.score >= 30) return 'Algebra Agent';
+    return 'Function Rookie';
+  }
+
+  function burstConfetti() {
+    var box = $('confetti'), colors = ['#a8e6cf','#b5d9ff','#d6c8ff','#ffe5a3','#ffc2cc'];
+    for (var i=0; i<28; i++) {
+      var p = document.createElement('div');
+      p.className = 'piece';
+      p.style.left = Math.random()*100 + 'vw';
+      p.style.background = choice(colors);
+      box.appendChild(p);
+      setTimeout((function(el){ return function(){ el.remove(); }; })(p), 1000);
+    }
+  }
+
+  var canvas = $('diagram');
+  var ctx = canvas.getContext('2d');
+
+  function drawDiagram() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    drawGrid();
+    var c = state.currentCase;
+    if (!c) return;
+    if (diagramWouldGiveAway(c) && !state.answerLocked && !state.dismissScratchOverlay) {
+      drawThinkingBoard(c);
+      drawMarks();
+      return;
+    }
+    if (c.drawType === 'line') drawLineCase(c.drawData);
+    if (c.drawType === 'parabola') drawParabolaCase(c.drawData);
+    if (c.drawType === 'rational') drawRationalCase(c.drawData);
+    if (c.drawType === 'exp') drawExpCase(c.drawData);
+    if (c.drawType === 'triangle') drawTriangleCase(c.drawData);
+    if (c.drawType === 'unitCircle') drawUnitCircleCase(c.drawData);
+    if (c.drawType === 'triangleLaw') drawTriangleLawCase(c.drawData);
+    if (c.drawType === 'system') drawSystemCase(c.drawData);
+    if (c.drawType === 'circle') drawCircleCase(c.drawData);
+    if (c.drawType === 'sequence') drawSequenceCase(c.drawData);
+    drawMarks();
+  }
+
+  function diagramWouldGiveAway(c) {
+    var t = c.title || '';
+    if (t.indexOf('Function Evaluation') >= 0) return true;
+    if (t.indexOf('Composition') >= 0) return true;
+    if (t.indexOf('Slope') >= 0) return true;
+    if (t.indexOf('Average Rate') >= 0) return true;
+    if (t.indexOf('Quadratic') >= 0 && c.topicId === 'equations') return true;
+    if (t.indexOf('System') >= 0 || t.indexOf('Elimination') >= 0) return true;
+    if (t.indexOf('Distance') >= 0 || t.indexOf('Midpoint') >= 0) return true;
+    return false;
+  }
+
+  function drawThinkingBoard(c) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(255,255,255,0.84)';
+    ctx.strokeStyle = 'rgba(100,140,200,0.32)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(150, 165, 420, 150, 24);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#000000';
+    ctx.font = 'bold 18px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Scratch Board', 360, 205);
+    ctx.font = '14px Inter, sans-serif';
+    ctx.fillText('Use the grid for work. The diagram unlocks after you answer.', 360, 235);
+    ctx.fillText('This avoids giving away the answer early.', 360, 260);
+
+    ctx.fillStyle = '#8fbaff';
+    ctx.beginPath();
+    ctx.roundRect(300, 285, 120, 38, 14);
+    ctx.fill();
+
+    ctx.fillStyle = '#000000';
+    ctx.font = 'bold 15px Inter, sans-serif';
+    ctx.fillText('OK', 360, 309);
+
+    state.scratchButton = {x:300,y:285,w:120,h:38};
+    ctx.restore();
+  }
+
+  // --- Graph settings ---
+  var graph = {
+    scale: 34,           // pixels per unit
+    majorEvery: 5,       // major grid every N units
+    showLabels: true
+  };
+
+  function drawGrid() {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    var w = canvas.width, h = canvas.height;
+    var s = graph.scale;
+    var cx = w/2, cy = h/2;
+
+    ctx.strokeStyle = 'rgba(180,200,230,0.22)';
+    ctx.lineWidth = 1;
+    for (var x=cx % s; x<=w; x+=s) {
+      ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,h); ctx.stroke();
+    }
+    for (var y=cy % s; y<=h; y+=s) {
+      ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke();
+    }
+
+    ctx.strokeStyle = 'rgba(120,150,200,0.45)';
+    ctx.lineWidth = 1.6;
+    var step = s * graph.majorEvery;
+    for (var mx=cx % step; mx<=w; mx+=step) {
+      ctx.beginPath(); ctx.moveTo(mx,0); ctx.lineTo(mx,h); ctx.stroke();
+    }
+    for (var my=cy % step; my<=h; my+=step) {
+      ctx.beginPath(); ctx.moveTo(0,my); ctx.lineTo(w,my); ctx.stroke();
+    }
+
+    ctx.strokeStyle = 'rgba(40,60,95,0.86)';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(cx,0); ctx.lineTo(cx,h); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0,cy); ctx.lineTo(w,cy); ctx.stroke();
+
+    ctx.fillStyle = '#000000';
+    ctx.font = '12px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    for (var i=-Math.floor(cx/s); i<=Math.floor(cx/s); i++) {
+      var px = cx + i*s;
+      if (Math.abs(i) % graph.majorEvery === 0 && i !== 0) {
+        drawTick(px, cy, 'x');
+        ctx.fillText(String(i), px, cy + 8);
+      }
+    }
+
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    for (var j=-Math.floor(cy/s); j<=Math.floor(cy/s); j++) {
+      var py = cy - j*s;
+      if (Math.abs(j) % graph.majorEvery === 0 && j !== 0) {
+        drawTick(cx, py, 'y');
+        ctx.fillText(String(j), cx + 8, py);
+      }
+    }
+
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = 'bold 14px Inter, sans-serif';
+    ctx.fillText('x', w - 22, cy - 8);
+    ctx.fillText('y', cx + 8, 20);
+    ctx.font = '12px Inter, sans-serif';
+    ctx.fillText('0', cx + 7, cy + 15);
+  }
+
+  function drawTick(x,y,axis) {
+    ctx.save();
+    ctx.strokeStyle = '#000000';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    if (axis === 'x') { ctx.moveTo(x, y-4); ctx.lineTo(x, y+4); }
+    else { ctx.moveTo(x-4, y); ctx.lineTo(x+4, y); }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function plot(x,y) {
+    var s = graph.scale;
+    return [canvas.width/2 + x*s, canvas.height/2 - y*s];
+  }
+  function lineColor(color) { ctx.strokeStyle = color; ctx.lineWidth = 4; }
+  function label(text,x,y,size,color) {
+    ctx.fillStyle = color || '#000000';
+    ctx.font = (size || 18) + 'px Inter, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(text,x,y);
+  }
+
+  function labelBox(text,x,y,size) {
+    ctx.save();
+    ctx.font = (size || 14) + 'px Inter, sans-serif';
+    var pad = 5;
+    var w = ctx.measureText(text).width + pad*2;
+    var h = (size || 14) + pad*2;
+    ctx.fillStyle = 'rgba(255,255,255,0.88)';
+    ctx.strokeStyle = 'rgba(0,0,0,0.16)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(x - w/2, y - h/2, w, h, 8);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#000000';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text,x,y+1);
+    ctx.restore();
+  }
+
+  function midpoint(a,b) { return {x:(a.x+b.x)/2,y:(a.y+b.y)/2}; }
+  function offsetPointFromEdge(a,b,amount) {
+    var mx = (a.x+b.x)/2, my = (a.y+b.y)/2;
+    var dx = b.x-a.x, dy = b.y-a.y;
+    var len = Math.sqrt(dx*dx+dy*dy) || 1;
+    var nx = -dy/len, ny = dx/len;
+    var cx = canvas.width/2, cy = canvas.height/2;
+    var p1 = {x:mx+nx*amount,y:my+ny*amount};
+    var p2 = {x:mx-nx*amount,y:my-ny*amount};
+    var d1 = Math.sqrt((p1.x-cx)*(p1.x-cx)+(p1.y-cy)*(p1.y-cy));
+    var d2 = Math.sqrt((p2.x-cx)*(p2.x-cx)+(p2.y-cy)*(p2.y-cy));
+    return d1 > d2 ? p1 : p2;
+  }
+
+  function labelSideOutside(a,b,text) {
+    var p = offsetPointFromEdge(a,b,24);
+    labelBox(text,p.x,p.y,14);
+  }
+
+  function labelAngleAt(vertex,p1,p2,text) {
+    var v1 = {x:p1.x-vertex.x,y:p1.y-vertex.y};
+    var v2 = {x:p2.x-vertex.x,y:p2.y-vertex.y};
+    var l1 = Math.sqrt(v1.x*v1.x+v1.y*v1.y)||1;
+    var l2 = Math.sqrt(v2.x*v2.x+v2.y*v2.y)||1;
+    var ux = v1.x/l1 + v2.x/l2;
+    var uy = v1.y/l1 + v2.y/l2;
+    var ul = Math.sqrt(ux*ux+uy*uy)||1;
+    labelBox(text, vertex.x + ux/ul*38, vertex.y + uy/ul*38, 14);
+  }
+  function drawPoint(x,y,color,r) { ctx.fillStyle = color || '#ffca74'; ctx.beginPath(); ctx.arc(x,y,r || 6,0,Math.PI*2); ctx.fill(); }
+
+  function drawLineCase(data) {
+    lineColor('#7fded1');
+    ctx.beginPath();
+    var xmin = -canvas.width/(2*graph.scale);
+    var xmax = canvas.width/(2*graph.scale);
+    for (var px=xmin; px<=xmax; px+=0.15) {
+      var p = plot(px,data.m*px+data.b);
+      if(px<=xmin+0.01) ctx.moveTo(p[0],p[1]); else ctx.lineTo(p[0],p[1]);
+    }
+    ctx.stroke();
+    var q = plot(data.x,data.y);
+    // Do not mark the evaluated point before the user answers; that can give away function-evaluation answers.
+    labelBox('f(x)=' + data.m + 'x ' + signNum(data.b), 98, 32, 14);
+  }
+
+  function drawParabolaCase(data) {
+    lineColor('#8fbaff');
+    ctx.beginPath();
+    var xmin = -canvas.width/(2*graph.scale);
+    var xmax = canvas.width/(2*graph.scale);
+    var started = false;
+    for (var x=xmin; x<=xmax; x+=0.08) {
+      var y=.18*(x-data.r1)*(x-data.r2);
+      if (Math.abs(y) > canvas.height/(2*graph.scale)+5) { started=false; continue; }
+      var p=plot(x,y);
+      if(!started){ctx.moveTo(p[0],p[1]); started=true;} else ctx.lineTo(p[0],p[1]);
+    }
+    ctx.stroke();
+    // Roots are not labeled before answering because that would reveal the solution.
+  }
+
+  function drawRationalCase(data) {
+    lineColor('#ffca74');
+    ctx.beginPath();
+    var xmin = -canvas.width/(2*graph.scale);
+    var xmax = canvas.width/(2*graph.scale);
+    var started=false;
+    for (var x=xmin; x<=xmax; x+=0.08) {
+      var y=x-data.zero;
+      if (Math.abs(y) > canvas.height/(2*graph.scale)+5) { started=false; continue; }
+      var p=plot(x,y);
+      if(!started){ctx.moveTo(p[0],p[1]); started=true;} else ctx.lineTo(p[0],p[1]);
+    }
+    ctx.stroke();
+    var h=plot(data.excluded,data.excluded-data.zero);
+    ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(h[0],h[1],9,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle='#ffca74'; ctx.lineWidth=3; ctx.stroke();
+    labelBox('hole', h[0]+36, h[1]-18, 13);
+  }
+
+  function drawExpCase(data) {
+    lineColor('#95e6bd');
+    ctx.beginPath();
+    var xmin = -canvas.width/(2*graph.scale);
+    var xmax = canvas.width/(2*graph.scale);
+    var started=false;
+    for (var x=xmin; x<=xmax; x+=0.04) {
+      var y=Math.pow(1.55,x);
+      if (Math.abs(y) > canvas.height/(2*graph.scale)+5) { started=false; continue; }
+      var p=plot(x,y);
+      if(!started){ctx.moveTo(p[0],p[1]); started=true;} else ctx.lineTo(p[0],p[1]);
+    }
+    ctx.stroke();
+    labelBox('exponential curve', 105, 32, 13);
+  }
+
+  function drawTriangleCase(data) {
+    var A={x:150,y:390}, B={x:530,y:390}, C={x:530,y:150};
+    ctx.strokeStyle='#7fded1'; ctx.lineWidth=4;
+    ctx.beginPath(); ctx.moveTo(A.x,A.y); ctx.lineTo(B.x,B.y); ctx.lineTo(C.x,C.y); ctx.closePath(); ctx.stroke();
+    ctx.strokeStyle='rgba(0,0,0,0.45)'; ctx.lineWidth=2;
+    ctx.strokeRect(B.x-30,B.y-30,30,30);
+    labelSideOutside(B,C,'opposite = ' + data.opp);
+    labelSideOutside(A,B,'adjacent = ' + data.adj);
+    labelSideOutside(A,C,'hypotenuse = ' + data.hyp);
+    labelAngleAt(A,B,C,'θ');
+    labelBox('A',A.x-18,A.y+18,13); labelBox('B',B.x+18,B.y+18,13); labelBox('C',C.x+18,C.y-18,13);
+  }
+
+  function drawUnitCircleCase(data) {
+    var O={x:360,y:260}, R=150, P={x:490,y:185};
+    ctx.strokeStyle='#8fbaff'; ctx.lineWidth=4;
+    ctx.beginPath(); ctx.arc(O.x,O.y,R,0,Math.PI*2); ctx.stroke();
+    ctx.strokeStyle='rgba(0,0,0,0.42)'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(O.x-R-18,O.y); ctx.lineTo(O.x+R+18,O.y); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(O.x,O.y+R+18); ctx.lineTo(O.x,O.y-R-18); ctx.stroke();
+    ctx.strokeStyle='#7fded1'; ctx.lineWidth=4;
+    ctx.beginPath(); ctx.moveTo(O.x,O.y); ctx.lineTo(P.x,P.y); ctx.stroke();
+    drawPoint(P.x,P.y,'#ffb84d',7);
+    labelBox('unit circle',O.x,O.y+R+28,13);
+    labelBox('cos θ = x',P.x+46,P.y+6,13);
+    labelBox('sin θ = y',P.x+46,P.y+28,13);
+    labelAngleAt(O,{x:O.x+80,y:O.y},P,'θ');
+  }
+
+  function drawTriangleLawCase(data) {
+    var A={x:160,y:390}, B={x:520,y:390}, C={x:355,y:130};
+    ctx.strokeStyle='#ffca74'; ctx.lineWidth=4;
+    ctx.beginPath(); ctx.moveTo(A.x,A.y); ctx.lineTo(B.x,B.y); ctx.lineTo(C.x,C.y); ctx.closePath(); ctx.stroke();
+    labelSideOutside(A,C,'a = ' + data.a);
+    labelSideOutside(B,C,'b = ' + data.b);
+    labelSideOutside(A,B,'c² = ?');
+    labelAngleAt(C,A,B,'60°');
+    labelBox('A',A.x-18,A.y+18,13); labelBox('B',B.x+18,B.y+18,13); labelBox('C',C.x,C.y-20,13);
+  }
+
+  function drawSystemCase(data) {
+    lineColor('#7fded1');
+    ctx.beginPath();
+    var xmin=-canvas.width/(2*graph.scale), xmax=canvas.width/(2*graph.scale);
+    for(var x=xmin;x<=xmax;x+=0.15){var p=plot(x,(-data.a/data.b)*x+data.e/data.b); if(x<=xmin+0.01)ctx.moveTo(p[0],p[1]); else ctx.lineTo(p[0],p[1]);}
+    ctx.stroke();
+    lineColor('#8fbaff');
+    ctx.beginPath();
+    for(var x2=xmin;x2<=xmax;x2+=0.15){var p2=plot(x2,(-data.c/data.d)*x2+data.f/data.d); if(x2<=xmin+0.01)ctx.moveTo(p2[0],p2[1]); else ctx.lineTo(p2[0],p2[1]);}
+    ctx.stroke();
+    var q=plot(data.x,data.y);
+    // Intersection point is not labeled before answering so the graph supports thinking without giving away the ordered pair.
+  }
+
+  function drawCircleCase(data) {
+    var p=plot(data.h,data.k);
+    ctx.strokeStyle='#7fded1'; ctx.lineWidth=4;
+    ctx.beginPath(); ctx.arc(p[0],p[1],data.r*graph.scale,0,Math.PI*2); ctx.stroke();
+    drawPoint(p[0],p[1],'#ffb84d',7);
+    labelBox('center (' + data.h + ', ' + data.k + ')',p[0]+72,p[1]-20,13);
+    var edge={x:p[0]+data.r*graph.scale,y:p[1]};
+    ctx.strokeStyle='#ffb84d'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(p[0],p[1]); ctx.lineTo(edge.x,edge.y); ctx.stroke();
+    labelBox('r = ' + data.r,(p[0]+edge.x)/2,p[1]-16,13);
+  }
+
+  function drawSequenceCase(data) {
+    var prev = null;
+    for (var i = 1; i <= Math.min(data.n, 8); i++) {
+      var x = 95 + i * 65;
+      var y = 410 - (data.a1 + data.d * (i - 1)) * 9;
+
+      if (prev) {
+        ctx.strokeStyle = '#95e6bd';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(prev.x, prev.y);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+      }
+
+      drawPoint(x, y, '#95e6bd', 7);
+      labelBox('a' + i, x, y - 22, 12);
+      prev = { x: x, y: y };
+    }
+
+    labelBox('a₁=' + data.a1 + ', d=' + data.d, 110, 32, 13);
+  }
+
+  window.setDrawTool = function(tool) {
+    state.drawTool = tool;
+    state.drawing = false;
+    state.previewPoint = null;
+    drawDiagram();
+  };
+  window.toggleDotted = function() { state.dotted = !state.dotted; $('dottedBtn').textContent = state.dotted ? 'Dotted' : 'Solid'; };
+  window.clearMarks = function() { state.marks = []; drawDiagram(); };
+
+  window.graphTypedEquation = function() {
+    var inputEl = $('equationInput');
+    if (!inputEl) return;
+    var input = inputEl.value.trim();
+    if (!input) return;
+
+    var expr = parseEquationInput(input);
+    if (!expr) {
+      alert('Use a y= equation like y=x, y=x^2, y=2x+3, y=sin(x), y=cos(x), y=tan(x), y=sqrt(x), y=abs(x), y=log(x), or y=ln(x).');
+      return;
+    }
+
+    state.marks.push({
+      tool: 'equation',
+      equation: input,
+      expr: expr,
+      dotted: state.dotted,
+      color: pickEquationColor()
+    });
+    drawDiagram();
+  };
+
+  function parseEquationInput(input) {
+    var s = input.toLowerCase();
+    s = removeSpaces(s);
+    if (s.indexOf('y=') === 0) s = s.slice(2);
+    if (!s) return null;
+    var allowed = '0123456789x+-*/().^abcdefghijklmnopqrstuvwxyz';
+    for (var i=0; i<s.length; i++) {
+      if (allowed.indexOf(s.charAt(i)) === -1) return null;
+    }
+    return s;
+  }
+
+  function removeSpaces(s) {
+    var out = '';
+    for (var i=0; i<s.length; i++) {
+      var ch = s.charAt(i);
+      if (ch !== ' ' && ch !== String.fromCharCode(10) && ch !== String.fromCharCode(9) && ch !== String.fromCharCode(13)) out += ch;
+    }
+    return out;
+  }
+
+  function replaceAllSimple(s, from, to) {
+    return s.split(from).join(to);
+  }
+
+  function insertImplicitMultiplication(s) {
+    var out = '';
+    for (var i=0; i<s.length; i++) {
+      var a = s.charAt(i);
+      var b = i + 1 < s.length ? s.charAt(i + 1) : '';
+      out += a;
+      var aIsNum = a >= '0' && a <= '9';
+      var bIsNum = b >= '0' && b <= '9';
+      var aCanMultiply = aIsNum || a === 'x' || a === ')' || a === 'i';
+      var bCanMultiply = b === 'x' || b === '(' || bIsNum;
+      if (aCanMultiply && bCanMultiply && !(aIsNum && bIsNum)) out += '*';
+    }
+    return out;
+  }
+
+  function prepareExpression(expr) {
+    var s = expr;
+    s = replaceAllSimple(s, 'arcsin(', 'Math.asin(');
+    s = replaceAllSimple(s, 'arccos(', 'Math.acos(');
+    s = replaceAllSimple(s, 'arctan(', 'Math.atan(');
+    s = replaceAllSimple(s, 'sin(', 'Math.sin(');
+    s = replaceAllSimple(s, 'cos(', 'Math.cos(');
+    s = replaceAllSimple(s, 'tan(', 'Math.tan(');
+    s = replaceAllSimple(s, 'sqrt(', 'Math.sqrt(');
+    s = replaceAllSimple(s, 'abs(', 'Math.abs(');
+    s = replaceAllSimple(s, 'log(', 'Math.log10(');
+    s = replaceAllSimple(s, 'ln(', 'Math.log(');
+    s = replaceAllSimple(s, 'pi', 'Math.PI');
+    if (s === 'e') s = 'Math.E';
+    s = replaceAllSimple(s, '^', '**');
+    s = insertImplicitMultiplication(s);
+    return s;
+  }
+
+  function evaluateTypedExpression(expr, x) {
+    try {
+      var prepared = prepareExpression(expr);
+      var fn = new Function('x', 'return ' + prepared + ';');
+      var y = fn(x);
+      if (typeof y !== 'number' || !isFinite(y)) return null;
+      return y;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function pickEquationColor() {
+    var colors = ['#7b61ff', '#00a6a6', '#ff9f1c', '#ef476f', '#118ab2'];
+    var count = 0;
+    for (var i=0; i<state.marks.length; i++) if (state.marks[i].tool === 'equation') count++;
+    return colors[count % colors.length];
+  }
+
+  function drawEquationMark(mark) {
+    ctx.save();
+    ctx.setLineDash(mark.dotted ? [8,8] : []);
+    ctx.strokeStyle = (state.equipped && state.equipped.tool === 'tool-gold-equation') ? '#d99b00' : (mark.color || '#7b61ff');
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+
+    var started = false;
+    for (var x=-canvas.width/(2*graph.scale); x<=canvas.width/(2*graph.scale); x+=0.02) {
+      var y = evaluateTypedExpression(mark.expr, x);
+      if (y === null || Math.abs(y) > canvas.height/(2*graph.scale) + 5) {
+        started = false;
+        continue;
+      }
+      var p = plot(x,y);
+      if (!started) {
+        ctx.moveTo(p[0],p[1]);
+        started = true;
+      } else {
+        ctx.lineTo(p[0],p[1]);
+      }
+    }
+
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#000000';
+    ctx.font = '13px Inter, sans-serif';
+    ctx.fillText(mark.equation, 26, canvas.height - 24 - getEquationLabelOffset(mark));
+    ctx.restore();
+  }
+
+  function getEquationLabelOffset(mark) {
+    var count = 0;
+    for (var i=0; i<state.marks.length; i++) {
+      if (state.marks[i] === mark) return count * 18;
+      if (state.marks[i].tool === 'equation') count++;
+    }
+    return 0;
+  }
+
+  function equationNearPoint(mark, p, radius) {
+    var last = null;
+    for (var x=-10; x<=10; x+=0.08) {
+      var y = evaluateTypedExpression(mark.expr, x);
+      if (y === null || Math.abs(y) > canvas.height/(2*graph.scale) + 5) {
+        last = null;
+        continue;
+      }
+      var current = plot(x,y);
+      var currentPoint = {x: current[0], y: current[1]};
+      if (last && pointToSegmentDistance(p,last,currentPoint) <= radius) return true;
+      last = currentPoint;
+    }
+    return false;
+  }
+
+  function canvasPos(e) { var rect = canvas.getBoundingClientRect(); return { x:(e.clientX-rect.left)*canvas.width/rect.width, y:(e.clientY-rect.top)*canvas.height/rect.height }; }
+  canvas.addEventListener('mousedown', function(e){
+    var p = canvasPos(e);
+
+    if (state.scratchButton && !state.dismissScratchOverlay) {
+      var b = state.scratchButton;
+      if (p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h) {
+        state.dismissScratchOverlay = true;
+        state.scratchButton = null;
+        drawDiagram();
+        return;
+      }
+    }
+
+    if (state.drawTool === 'eraser') {
+      eraseAt(p);
+      drawDiagram();
+      return;
+    }
+
+    state.drawing = true;
+    state.lastPoint = p;
+    state.previewPoint = p;
+
+    if (state.drawTool === 'point') {
+      state.marks.push({tool:'point',points:[p]});
+      state.drawing = false;
+      state.previewPoint = null;
+      drawDiagram();
+    }
+  });
+
+  canvas.addEventListener('mousemove', function(e){
+    var p = canvasPos(e);
+
+    if (state.drawTool === 'eraser' && state.drawing) {
+      eraseAt(p);
+      drawDiagram();
+      return;
+    }
+
+    if (!state.drawing) return;
+    state.previewPoint = p;
+
+    if (state.drawTool === 'free') {
+      state.marks.push({tool:'segment',points:[state.lastPoint,p],dotted:state.dotted});
+      state.lastPoint = p;
+    }
+
+    drawDiagram();
+  });
+
+  canvas.addEventListener('mouseup', function(e){
+    if (!state.drawing) return;
+    var p = canvasPos(e);
+
+    if (state.drawTool === 'line') {
+      state.marks.push({tool:'line',points:[state.lastPoint,p],dotted:state.dotted});
+    }
+
+    state.drawing = false;
+    state.previewPoint = null;
+    drawDiagram();
+  });
+
+  function drawMarks() {
+    ctx.save();
+
+    for (var i=0; i<state.marks.length; i++) {
+      var m = state.marks[i];
+      ctx.setLineDash(m.dotted ? [8,8] : []);
+      ctx.strokeStyle = (state.equipped && state.equipped.tool === 'tool-dark-ink') ? '#000000' : '#ffb84d';
+      ctx.fillStyle = (state.equipped && state.equipped.tool === 'tool-dark-ink') ? '#000000' : '#ffb84d';
+      ctx.lineWidth = (state.equipped && state.equipped.tool === 'tool-thick-lines') ? 5 : 3;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      if (m.tool === 'point') {
+        var p = m.points[0];
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,6,0,Math.PI*2);
+        ctx.fill();
+      }
+
+      if (m.tool === 'segment' || m.tool === 'line') {
+        var a = m.points[0];
+        var b = m.points[1];
+        ctx.beginPath();
+        ctx.moveTo(a.x,a.y);
+        ctx.lineTo(b.x,b.y);
+        ctx.stroke();
+        
+      }
+
+      if (m.tool === 'equation') {
+        drawEquationMark(m);
+      }
+    }
+
+    drawPreview();
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+
+  function drawPreview() {
+    if (!state.drawing || !state.lastPoint || !state.previewPoint) return;
+    if (state.drawTool !== 'line') return;
+
+    var a = state.lastPoint;
+    var b = state.previewPoint;
+
+    ctx.save();
+    ctx.setLineDash([7,7]);
+    ctx.strokeStyle = 'rgba(0,0,0,0.28)';
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+
+    if (state.drawTool === 'line') {
+      ctx.beginPath();
+      ctx.moveTo(a.x,a.y);
+      ctx.lineTo(b.x,b.y);
+      ctx.stroke();
+      
+    }
+
+    ctx.restore();
+  }
+
+  function drawLengthTag(a,b) {
+    var dx = b.x-a.x;
+    var dy = b.y-a.y;
+    var lenPx = Math.sqrt(dx*dx+dy*dy);
+    var gridUnits = Math.round((lenPx/graph.scale)*10)/10;
+    var midX = (a.x+b.x)/2;
+    var midY = (a.y+b.y)/2;
+    ctx.save();
+    ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(255,255,255,0.86)';
+    ctx.strokeStyle = 'rgba(0,0,0,0.16)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(midX-30, midY-24, 60, 22, 9);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#000000';
+    ctx.font = '12px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(gridUnits + ' units', midX, midY-8);
+    ctx.textAlign = 'left';
+    ctx.restore();
+  }
+
+  function eraseAt(p) {
+    var radius = 18;
+    if (state.equipped && state.equipped.tool === 'tool-precision-eraser') radius = 10;
+    if (state.equipped && state.equipped.tool === 'tool-wide-eraser') radius = 30;
+    for (var i=state.marks.length-1; i>=0; i--) {
+      if (markNearPoint(state.marks[i], p, radius)) {
+        state.marks.splice(i,1);
+        return;
+      }
+    }
+  }
+
+  function markNearPoint(mark,p,radius) {
+    if (mark.tool === 'point') return distance(mark.points[0],p) <= radius;
+    if (mark.tool === 'segment' || mark.tool === 'line') return pointToSegmentDistance(p,mark.points[0],mark.points[1]) <= radius;
+    if (mark.tool === 'equation') return equationNearPoint(mark, p, radius);
+    return false;
+  }
+
+  function distance(a,b) {
+    var dx = a.x-b.x;
+    var dy = a.y-b.y;
+    return Math.sqrt(dx*dx+dy*dy);
+  }
+
+  function pointToSegmentDistance(p,a,b) {
+    var dx = b.x-a.x;
+    var dy = b.y-a.y;
+    if (dx === 0 && dy === 0) return distance(p,a);
+    var t = ((p.x-a.x)*dx + (p.y-a.y)*dy)/(dx*dx+dy*dy);
+    t = Math.max(0,Math.min(1,t));
+    var proj = {x:a.x+t*dx,y:a.y+t*dy};
+    return distance(p,proj);
+  }
+
+  function quadPoint(a,c,b,t) {
+    var mt = 1-t;
+    return {
+      x: mt*mt*a.x + 2*mt*t*c.x + t*t*b.x,
+      y: mt*mt*a.y + 2*mt*t*c.y + t*t*b.y
+    };
+  }
+
+  function init() { renderLessonSelect(); renderConcepts(); updateStats(); drawGrid(); }
+  init();
+})();
+</script>
+</body>
+</html>
